@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace RotationTracker.Domain;
 
 public sealed record ProjectNameRequired;
@@ -22,16 +24,22 @@ public sealed class Project
     public static ProjectCreation Create(string name)
     {
         var trimmed = name?.Trim();
-        if (string.IsNullOrEmpty(trimmed))
+        if (trimmed is null || trimmed.All(IsInvisible))
         {
             return new ProjectNameRequired();
         }
 
-        if (trimmed.Length > NameMaxLength)
+        // Counts code points, like the Postgres varchar column.
+        if (trimmed.EnumerateRunes().Count() > NameMaxLength)
         {
             return new ProjectNameTooLong(NameMaxLength);
         }
 
         return new Project(Guid.CreateVersion7(), trimmed);
+    }
+
+    private static bool IsInvisible(char c)
+    {
+        return char.IsWhiteSpace(c) || char.GetUnicodeCategory(c) == UnicodeCategory.Format;
     }
 }

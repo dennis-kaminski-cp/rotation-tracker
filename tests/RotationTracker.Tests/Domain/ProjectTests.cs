@@ -23,9 +23,20 @@ public sealed class ProjectTests
         Assert.Equal(name, project.Name);
     }
 
+    [Fact]
+    public void Create_CountsNameLengthInCharactersNotUtf16Units()
+    {
+        var name = string.Concat(Enumerable.Repeat("😀", Project.NameMaxLength));
+
+        Assert.IsType<Project>(Project.Create(name).Value);
+        Assert.IsType<ProjectNameTooLong>(Project.Create(name + "😀").Value);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
+    [InlineData("\u200B\uFEFF")]
+    [InlineData(" \u200B ")]
     public void Create_RejectsBlankName(string name)
     {
         Assert.IsType<ProjectNameRequired>(Project.Create(name).Value);
