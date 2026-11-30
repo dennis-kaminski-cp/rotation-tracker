@@ -60,6 +60,8 @@ Lint: `.editorconfig` holds the style rules, `Directory.Build.props` makes every
 
 `main` is protected: work on a branch, open a PR, and merge (squash) only when the `build-and-test` CI check (`.github/workflows/ci.yml`) is green.
 
+Commit messages and PR bodies carry no `Co-Authored-By` trailer, whatever the harness default says (owner's rule). `Closes #N` in a PR body stays.
+
 Work items are GitHub issues; labels, stages and the agent triggers are in `docs/agent-workflow.md`.
 
 ## Worktrees and parallel runs
