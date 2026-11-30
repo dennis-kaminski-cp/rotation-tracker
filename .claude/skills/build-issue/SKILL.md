@@ -37,7 +37,11 @@ Claim to `stage:building` (a resume of a PR in review too), title the thread `[b
 Builds never happen in the project root. Check `t3_worktree_status`:
 
 - In a worktree on N's branch (`^[a-z]+/N-`; a thread the parent launched, or after a handoff): new build → `git fetch origin`, `git status` clean and `git log origin/main..HEAD` empty, otherwise stop and say the build needs a fresh worktree. Go to 3.
-- In any other worktree: the handoff can't move a thread that already has one. Say the run has to start from the project root, and stop.
+- In any other worktree (webhook threads start in one, e.g. on `chore/work-issue-N`): the handoff can't move a thread that already has one, so take this worktree over. `git fetch origin`; `git status` must be clean and `git log origin/main..HEAD` empty, otherwise stop and say the build needs a fresh worktree. Then, with `<old>` the current branch:
+  - New build: `git switch -C <type>/N-<slug> origin/main` (naming as below), then `git branch -D <old>`.
+  - Resume: `git switch -C <headRefName> origin/<headRefName>`, then `git branch -D <old>`. Git refuses when another worktree has that branch checked out: show the error and ask.
+
+  Go to 3.
 - In the project root: move the thread, as the **last call of the turn** (the move ends this session), `continuationPrompt` `Continue the build-issue skill for issue #N.`:
   - New build: `t3_worktree_handoff`, `branch` `<type>/N-<slug>` (`feat` for feature, `fix` for bug, `chore` for chore; slug ≤ 5 words from the title), `baseRef` `origin/main`, `startFromOrigin` true.
   - Resume: `branch` the PR's `headRefName`, `baseRef` `origin/<headRefName>`, `startFromOrigin` true. If the handoff refuses, show the error and ask.

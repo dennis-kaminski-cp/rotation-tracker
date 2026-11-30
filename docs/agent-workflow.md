@@ -32,7 +32,7 @@ in progress:  refining ─approve─▶ designing ─approve─▶ building ─�
 
 - **Refine** settles *what*: scope, behaviour, scenarios. A conversation with the owner; big items become a parent with stub sub-issues. Refine recommends design or skip: design when the domain model changes or a page is added or reshaped, or a fix removes or moves a mechanism the user sees; text changes and fixes that change nothing else skip it. Refine lists each rule's edge inputs and asks which are in scope; design diffs the behaviour it changes and runs a fresh-context pre-mortem before approval.
 - **Design** settles *how*: domain model, data, slices, UI, tests. A conversation with the owner.
-- **Build** implements the approved spec and design; a deviation is stated in the PR. It moves the thread into a fresh worktree from `origin/main` first. Early draft PR; a fresh-context review, max 2 rounds: only CRITICAL/HIGH findings start another round, LOWs are fixed only when trivial and in touched code, otherwise reported in the thread. Ready PR when done.
+- **Build** implements the approved spec and design; a deviation is stated in the PR. It builds in the thread's worktree, switched to a fresh branch from `origin/main`; a thread in the project root is moved into a new worktree first. Early draft PR; a fresh-context review, max 2 rounds: only CRITICAL/HIGH findings start another round, LOWs are fixed only when trivial and in touched code, otherwise reported in the thread. Ready PR when done.
 - **Parent issues**: approving a split puts the parent in `ready`; `orchestrate-issue` then takes the sub-issues one by one in build order: refine and design happen in the parent's thread (just in time, since what the earlier ones become changes the later ones), builds start as separate worktree threads so they can run in parallel.
 - **Review**: human checks with `/preview` and merges (squash, CI green). Review comments on the PR: add `agent` to the issue (or ask in the build thread); the new run hands them to the open build thread, which works them on the same branch.
 - **Closed without merge**: close the PR and delete its branch. Agents ignore closed PRs, so the issue's next build starts fresh from `origin/main`.
@@ -74,7 +74,7 @@ Run the agents in their own T3 environment (VPS or dev container, linked to T3) 
 
 Scheduled tasks live in T3, not in the repo. Create one task in **Settings → Scheduled tasks**, schedule **On webhook**:
 
-- Destination: New thread each run. Workspace: Project root, not a worktree: build moves its thread into a worktree itself, and a thread that already has one can't move.
+- Destination: New thread each run. Workspace: a new worktree (T3 webhook threads always get one). Build takes it over: it switches the worktree to the issue's branch from `origin/main` (`build-issue` section 2).
 - Filters: `headers.x-github-event` equals `issues`, `body.action` equals `labeled`, `body.label.name` equals `agent`.
 - Require signature: header `x-hub-signature-256`, encoding hex, prefix `sha256=`, the same secret as the GitHub webhook.
 - Duplicate request key: `{{headers.x-github-delivery}}`.
