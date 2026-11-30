@@ -18,9 +18,15 @@ public sealed class ProjectSteps(IPage page)
     [When("I create a project named {string}")]
     public async Task CreateProject(string name)
     {
-        await page.GotoAsync("projects/new");
-        await page.GetByLabel("Name").FillAsync(name);
-        await page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
+        await FillNewProjectForm(name);
+        await CreateButton().ClickAsync();
+    }
+
+    [When("I double-click Create on a project named {string}")]
+    public async Task DoubleClickCreate(string name)
+    {
+        await FillNewProjectForm(name);
+        await CreateButton().DblClickAsync();
     }
 
     [When("I create a project whose name is {int} {string} characters")]
@@ -49,10 +55,35 @@ public sealed class ProjectSteps(IPage page)
         return Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = name })).ToBeVisibleAsync();
     }
 
+    [Then("the project list contains {string} exactly once")]
+    public Task ProjectListContainsOnce(string name)
+    {
+        var exactly = new Regex($"^{Regex.Escape(name)}$");
+        return Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasTextRegex = exactly })).ToHaveCountAsync(1);
+    }
+
+    [Then("Create and the name field are enabled")]
+    public async Task CreateAndNameAreEnabled()
+    {
+        await Expect(CreateButton()).ToBeEnabledAsync();
+        await Expect(page.GetByLabel("Name")).ToBeEnabledAsync();
+    }
+
     [Then("I see the error {string}")]
     public Task SeeError(string message)
     {
         return Expect(page.GetByText(message)).ToBeVisibleAsync();
+    }
+
+    private async Task FillNewProjectForm(string name)
+    {
+        await page.GotoAsync("projects/new");
+        await page.GetByLabel("Name").FillAsync(name);
+    }
+
+    private ILocator CreateButton()
+    {
+        return page.GetByRole(AriaRole.Button, new() { Name = "Create" });
     }
 
     private static string Repeat(string character, int length)
