@@ -27,7 +27,7 @@ in progress:  refining ─approve─▶ designing ─approve─▶ building ─�
 |---|---|---|---|---|
 | refining | `refine-issue` | the request, repo | issue body: Goal, Scope, Scenarios, Domain terms, Decisions, Notes; sub-issue stubs | `refined`, or `ready` when design is skipped |
 | designing | `design-issue` | the spec, repo | issue body: `## Design` | `ready` |
-| building | `build-issue` | spec + design | branch, code, PR (`Closes #n`; draft until reviewed) | `review` |
+| building | `build-issue` | spec + design | branch, code, ADRs, PR (`Closes #n`; draft until reviewed) | `review` |
 | parent | `orchestrate-issue` | sub-issues, their stages | refines and designs each sub-issue in its thread, starts builds as worktree threads | closed when all sub-issues are |
 
 - **Refine** settles *what*: scope, behaviour, scenarios. A conversation with the owner; big items become a parent with stub sub-issues. Refine recommends design or skip: design when the domain model changes or a page is added or reshaped; small fixes skip it.

@@ -13,7 +13,7 @@ The build already enforces style, sealed classes, layering, slice isolation, `@c
 
 - The diff: `gh pr diff <n>` or `git diff origin/main...HEAD`. Then the full files it touches, not just the hunks.
 - The issue the PR closes (`gh pr view <n> --json closingIssuesReferences,headRefName`): the spec (Scope, Scenarios, Decisions) and `## Design`. A sub-issue: the parent's Decisions too. None listed but the branch is `<type>/N-…`: review against issue N and report the missing `Closes #N` as HIGH. No issue at all: review against `CLAUDE.md` only and say so.
-- `CLAUDE.md` and `CONTEXT.md`.
+- `CLAUDE.md`, `CONTEXT.md` and the accepted ADRs in `docs/adr/`.
 - **The baseline**: for each kind of code the PR adds (aggregate, value object, handler, page, step file, migration, test), open the closest existing example on `origin/main`. The patterns are whatever the existing code does, not what this file says; this file only says where to look.
 
 ## 2. Correctness
@@ -26,7 +26,15 @@ Run the `code-review` skill at `high` on the PR (or the branch). Its important f
 - Every invariant in the design has a unit test in `tests/RotationTracker.Tests`, mirroring the `Domain/` folder.
 - What the PR does beyond the spec, or differently from the design, is stated under Deviations in the PR body. Unstated: HIGH.
 
-## 4. DDD fundamentals
+## 4. ADRs
+
+- Each `(ADR)` decision in the spec (and the parent's) and each Design → ADR entry has an ADR in `docs/adr/` in this PR. Missing: HIGH.
+- Code that contradicts an accepted ADR, with no ADR in the PR superseding it: HIGH. Name the ADR.
+- The PR changes an accepted ADR's decision instead of superseding it (status edits to `Superseded by` are fine): HIGH.
+- A new ADR whose rule can be automated but is enforced only by `review`, or whose named test doesn't exist: MEDIUM.
+- A decision in the PR that meets the ADR bar in `CLAUDE.md` but has no ADR: MEDIUM.
+
+## 5. DDD fundamentals
 
 - **Invariants live in the domain.** Aggregates validate in their factory (`Project.Create`) and their methods, so an object can't exist in or move into an invalid state. A rule checked in a handler or page instead: HIGH. The exception is a rule that needs the database (uniqueness): the handler checks it.
 - **Encapsulation.** State changes through methods named for domain behaviour, not public setters. Private setters and a private constructor, as in `Project`. A public setter on domain state: HIGH.
@@ -36,7 +44,7 @@ Run the `code-review` skill at `high` on the PR (or the branch). Its important f
 - **Persistence ignorance.** No EF attributes or `DbContext` in `Domain/`; mapping goes in `Infrastructure/`. The architecture test covers the reference; you cover the leaks, e.g. a constructor or setter added only for EF.
 - **No anemic model.** Logic about a domain object belongs on that object, not in a handler or a static helper.
 
-## 5. Codebase patterns and drift
+## 6. Codebase patterns and drift
 
 Compare each new piece with its baseline from step 1. A different way of doing the same thing is drift: MEDIUM, HIGH when it splits the codebase (two error styles, two ways to load data). Name the baseline file in the finding. Drift that's deliberate and stated in the design or Deviations is fine; if it should become the new pattern everywhere, say so under Noticed.
 
@@ -50,7 +58,7 @@ Check at least:
 - **Time and config**: `TimeProvider` injected, settings through options, nothing hard-coded that differs per environment.
 - **Migrations**: generated, named for the change, matching the model, and safe to apply on startup to a database with data (no dropped column holding data, defaults for new non-null columns).
 
-## 6. Reuse
+## 7. Reuse
 
 For each new type, method and helper, search the repo for something that already does it or most of it: a value object, a validation, a query, a component, a step definition. Report:
 
@@ -59,7 +67,7 @@ For each new type, method and helper, search the repo for something that already
 - **An extraction that pays now**: only when the same logic exists at least twice after this PR. One use is no reason for an abstraction (`CLAUDE.md`: no speculative abstractions). A new interface with one implementation, a generic base or a factory for one product is itself a finding: LOW, MEDIUM when other code is shaped around it.
 - **Gherkin**: a new step that rewords an existing one: LOW, reuse the existing wording.
 
-## 7. Hard rule and security
+## 8. Hard rule and security
 
 - No credential values anywhere: fields, logs, error messages, fixtures, seed data, test names. Placeholders are obviously fake. A violation: CRITICAL.
 - User input validated at the boundary, no raw SQL built from input, no secrets in committed config.

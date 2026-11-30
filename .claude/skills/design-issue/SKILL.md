@@ -25,7 +25,7 @@ A sub-issue: read the parent's Decisions and the Design sections of its closed o
 
 ## 2. Explore
 
-Read `CONTEXT.md`, then the code the spec touches and its neighbours: the aggregates in `src/RotationTracker/Domain/`, the slices in `src/RotationTracker/Features/`, `Infrastructure/AppDbContext.cs` and the EF mappings, the tests mirroring them. The existing patterns (how an aggregate validates in its factory, how a handler and its page sit together) are the default; follow them without asking.
+Read `CONTEXT.md` and the accepted ADRs in `docs/adr/` (they bind like the patterns below; a design that needs to break one asks the owner, and a yes is an ADR that supersedes it), then the code the spec touches and its neighbours: the aggregates in `src/RotationTracker/Domain/`, the slices in `src/RotationTracker/Features/`, `Infrastructure/AppDbContext.cs` and the EF mappings, the tests mirroring them. The existing patterns (how an aggregate validates in its factory, how a handler and its page sit together) are the default; follow them without asking.
 
 ## 3. Decide
 
@@ -81,7 +81,7 @@ Navigation in and out. Validation messages.
 - Glossary: `CONTEXT.md` lines to add or change, or "none".
 
 ### ADR
-Only for a decision with lasting architectural impact: title, context, decision, rejected alternatives. The build writes it to `docs/adr/`. Otherwise "none".
+One entry per decision that meets the ADR bar in `CLAUDE.md`, including the spec's `(ADR)` decisions: title, context, decision, rejected alternatives, enforced by (the test or analyzer to add, or `review`), and which ADR it supersedes. The build writes them to `docs/adr/`. Otherwise "none".
 ````
 
 Show the issue link, then ask both questions in one `AskUserQuestion` call, naming issue number and title:

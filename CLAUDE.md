@@ -37,6 +37,10 @@ Lint: `.editorconfig` holds the style rules, `Directory.Build.props` makes every
 - Results: expected failures are values, not exceptions. Domain factories and handlers return a `union` of success or typed error records; the page `switch`es over it (no discard, so a new case fails the build) and maps errors to text. Unexpected and infrastructure failures stay exceptions.
 - `Infrastructure/`: `AppDbContext`, EF mappings, migrations.
 
+## Decisions (ADRs)
+
+`docs/adr/` holds the architecture decisions and their reasons (process: `0001`, template: `0000-template.md`). Accepted ADRs bind: read them before refining or designing, and don't contradict one in code. Changing one means a new ADR that supersedes it; never rewrite an accepted ADR's decision. Write an ADR when a decision sets a pattern beyond one issue, had real alternatives, or is costly to reverse. Its **Enforced by** names the test or analyzer that fails when the rule breaks; `review` only when judgement is the sole check.
+
 ## Tests
 
 - `tests/RotationTracker.Tests`: xUnit unit tests for `Domain/` invariants. Mirror the `Domain/` folder.

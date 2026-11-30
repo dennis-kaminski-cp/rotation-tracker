@@ -49,6 +49,7 @@ No T3 tools: show the branch you would create and ask the owner to start a workt
 Follow `CLAUDE.md` fully: the feature workflow (BDD outside, TDD inside), structure, the hard rule, ownership. What the issue adds:
 
 - The Scenarios become the `.feature` file; Design → Tests lists the unit tests, the `CONTEXT.md` lines and the ADR; Design → Data names the migration.
+- **ADRs.** Write one to `docs/adr/` (next number, from `0000-template.md`) for each `(ADR)` decision in the spec (a sub-issue: the parent's too) and each Design → ADR entry, in this PR. Add the test or analyzer its Enforced by names. A superseding ADR also sets the old one's status to `Superseded by`. A build decision that meets the ADR bar in `CLAUDE.md` is a deviation: ask as below, and an ADR on yes.
 - **Early draft PR.** After the first commit (the failing feature file), push and open a draft PR (`pull_request_create`, `draft` true; no T3: `git push -u origin HEAD` and `gh pr create --draft --body-file`), title as a conventional commit, body `Closes #N` and the sections of section 4 as "TBD". CI then runs on every push.
 - Commits: small, conventional, no issue numbers. Push as you go.
 - **Deviations.** The design doesn't hold up against the code: a small one you decide and list in the PR. One that changes Scope, Scenarios, the domain model or a page: stop and ask **adjust and continue** (edit the issue's Design, add a line under Decisions) / **back to design** (`stage:refined`, offer to run `design-issue` here). The answer goes into the issue before the build goes on.

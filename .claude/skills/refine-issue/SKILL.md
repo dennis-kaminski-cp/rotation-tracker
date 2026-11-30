@@ -21,7 +21,7 @@ Entry stages: waiting `stage:inbox` (or no stage label), in progress `stage:refi
 
 Has sub-issues: it is a parent. Refine the parent's own spec (goal, shared decisions, the list and order of sub-issues); a changed list is a split (section 3). Its sub-issues are refined in their own runs.
 
-Read `CONTEXT.md`, then the code the issue touches: `src/RotationTracker/Domain/`, `src/RotationTracker/Features/`, `tests/RotationTracker.E2E/Features/`.
+Read `CONTEXT.md` and the accepted ADRs in `docs/adr/`, then the code the issue touches: `src/RotationTracker/Domain/`, `src/RotationTracker/Features/`, `tests/RotationTracker.E2E/Features/`.
 
 ## 2. Refine
 
@@ -45,6 +45,7 @@ Show the findings (file or issue links), or "nothing found". A hit is a question
 - Stay on behaviour: what the user can do and see, edge cases, what is out. Domain structure and UI layout belong to design; note ideas about them under Notes.
 - Terms: ask only when a word names something in the product and clashes with `CONTEXT.md` or could mean two glossary terms: which term is meant. A new concept no glossary term fits: ask the owner for its name; it goes under Domain terms.
 - An owner claim the code contradicts: show the code (file link, what it does) and ask which holds.
+- A request that contradicts an accepted ADR: show the ADR and ask **fit the ADR** / **supersede it** (a decision marked `(ADR)`).
 
 Done when no question is open. List the decisions the spec rests on, then write it.
 
@@ -83,7 +84,7 @@ Feature: ...
 New or changed `CONTEXT.md` terms with a one-line definition, or "none".
 
 ## Decisions
-What the owner decided in refinement, one line each.
+What the owner decided in refinement, one line each. A decision that meets the ADR bar in `CLAUDE.md` ends in `(ADR)`, or `(ADR, supersedes NNNN)`: the build writes it to `docs/adr/`, whether or not design runs.
 
 ## Notes
 Design: needed / skip, and why. Slices likely touched. Assumptions. Risks.
