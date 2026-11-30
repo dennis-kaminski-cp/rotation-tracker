@@ -44,7 +44,7 @@ Check at least:
 
 - **Slice shape**: one folder per area under `Features/<Area>/`, handler and page together, the handler a `sealed class` with a `Handle` method. No MediatR, and no repository or service layer the existing slices don't have.
 - **Data access**: `IDbContextFactory<AppDbContext>`, one context per handler call, `CancellationToken` passed through.
-- **Results and errors**: the way existing handlers return outcomes (today a result record with an `Error` message, the domain's `ArgumentException` caught in the handler). A new style (exceptions up to the page, a `Result<T>` type) is drift.
+- **Results and errors**: the way existing handlers return outcomes (today a C# `union` of success or typed error records: the domain factory returns one, the handler returns one, the page `switch`es over it and maps errors to text). Throwing for an expected failure, a `Result<T>` library type or an `Error` string is drift.
 - **Pages**: logic in the `.razor.cs` code-behind, `@inject` in the `.razor`, forms and validation shown the way the existing pages do it.
 - **Tests**: unit tests named `Method_Behaviour`. E2E steps drive the browser only (no handler or database calls), scenarios are independent, and steps live in `<Area>Steps.cs` next to the feature.
 - **Time and config**: `TimeProvider` injected, settings through options, nothing hard-coded that differs per environment.

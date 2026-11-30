@@ -34,6 +34,7 @@ Lint: `.editorconfig` holds the style rules, `Directory.Build.props` makes every
 
 - `Domain/`: aggregates and value objects. Invariants live here (e.g. `Project.Create` validates), not in handlers.
 - `Features/<Area>/`: one slice per use case: handler + Razor page together. Handlers coordinate; no MediatR.
+- Results: expected failures are values, not exceptions. Domain factories and handlers return a `union` of success or typed error records; the page `switch`es over it (no discard, so a new case fails the build) and maps errors to text. Unexpected and infrastructure failures stay exceptions.
 - `Infrastructure/`: `AppDbContext`, EF mappings, migrations.
 
 ## Tests
