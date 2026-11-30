@@ -45,8 +45,7 @@ public sealed class ProjectSteps(IPage page)
     public Task ProjectListContainsNameOfLength(int length, string character)
     {
         var name = Repeat(character, length);
-        var exactly = new Regex($"^{Regex.Escape(name)}$");
-        return Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasTextRegex = exactly })).ToBeVisibleAsync();
+        return Expect(ProjectItemNamed(name)).ToBeVisibleAsync();
     }
 
     [Then("the project list contains {string}")]
@@ -58,15 +57,14 @@ public sealed class ProjectSteps(IPage page)
     [Then("the project list contains {string} exactly once")]
     public Task ProjectListContainsOnce(string name)
     {
-        var exactly = new Regex($"^{Regex.Escape(name)}$");
-        return Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasTextRegex = exactly })).ToHaveCountAsync(1);
+        return Expect(ProjectItemNamed(name)).ToHaveCountAsync(1);
     }
 
     [Then("Create and the name field are enabled")]
     public async Task CreateAndNameAreEnabled()
     {
         await Expect(CreateButton()).ToBeEnabledAsync();
-        await Expect(page.GetByLabel("Name")).ToBeEnabledAsync();
+        await Expect(NameField()).ToBeEnabledAsync();
     }
 
     [Then("I see the error {string}")]
@@ -78,7 +76,18 @@ public sealed class ProjectSteps(IPage page)
     private async Task FillNewProjectForm(string name)
     {
         await page.GotoAsync("projects/new");
-        await page.GetByLabel("Name").FillAsync(name);
+        await NameField().FillAsync(name);
+    }
+
+    private ILocator NameField()
+    {
+        return page.GetByLabel("Name");
+    }
+
+    private ILocator ProjectItemNamed(string name)
+    {
+        var exactly = new Regex($"^{Regex.Escape(name)}$");
+        return page.GetByRole(AriaRole.Listitem).Filter(new() { HasTextRegex = exactly });
     }
 
     private ILocator CreateButton()
