@@ -6,10 +6,28 @@ public sealed partial class CreateProjectPage
 {
     private readonly FormModel form = new();
     private string? error;
+    private bool submitting;
 
     private async Task Submit()
     {
-        error = await Handler.Handle(form.Name) switch
+        if (submitting)
+        {
+            return;
+        }
+
+        submitting = true;
+        error = Describe(await Handler.Handle(form.Name));
+        submitting = error is null;
+
+        if (error is null)
+        {
+            Navigation.NavigateTo("projects");
+        }
+    }
+
+    private static string? Describe(CreateProjectResult result)
+    {
+        return result switch
         {
             ProjectCreated => null,
             ProjectNameRequired => "Project name is required.",
@@ -17,11 +35,6 @@ public sealed partial class CreateProjectPage
             ProjectNameTooLong e => $"Project name must be at most {e.MaxLength} characters.",
             DuplicateProjectName e => $"A project named '{e.Name}' already exists.",
         };
-
-        if (error is null)
-        {
-            Navigation.NavigateTo("projects");
-        }
     }
 
     private sealed class FormModel
