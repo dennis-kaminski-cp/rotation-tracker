@@ -34,3 +34,8 @@ Feature: Create project
     Given a project named "Payments" exists
     When I create a project named "Payments"
     Then I see the error "A project named 'Payments' already exists."
+    And Create and the name field are enabled
+
+  Scenario: Double-clicking Create creates one project
+    When I double-click Create on a project named "Payments"
+    Then the project list contains "Payments" exactly once

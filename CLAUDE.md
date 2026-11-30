@@ -51,7 +51,7 @@ Lint: `.editorconfig` holds the style rules, `Directory.Build.props` makes every
 
 ## Feature workflow (BDD outside, TDD inside)
 
-1. Write or extend the `.feature` file with scenarios in domain language. Run it: it must fail (red).
+1. Write or extend the `.feature` file with scenarios in domain language. Run it: it must fail (red). A scenario that cannot fail before the fix (a regression guard) is stated under Deviations in the PR.
 2. Write failing unit tests for any new domain rule, then implement the domain code until they pass.
 3. Build the slice (handler + page) until the scenarios pass (green).
 4. Refactor, run `dotnet test`. Done means the whole suite passes.
