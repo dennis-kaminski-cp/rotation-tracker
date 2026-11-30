@@ -7,7 +7,7 @@ namespace RotationTracker.E2E.Features.Projects;
 [Binding]
 public sealed class ProjectSteps(IPage page)
 {
-    private string generatedName = "";
+    private string? generatedName;
 
     [When("I create a project named with {int} characters and a leading and trailing space")]
     public Task CreateProjectWithPaddedName(int length)
@@ -25,7 +25,7 @@ public sealed class ProjectSteps(IPage page)
     [Then("the project list contains that name without the spaces")]
     public Task ProjectListContainsGeneratedName()
     {
-        return ProjectListContains(generatedName);
+        return ProjectListContains(generatedName ?? throw new InvalidOperationException("No generated name in this scenario."));
     }
 
     [Given("a project named {string} exists")]
