@@ -14,7 +14,7 @@ The app tracks rotation **metadata** only: policy, schedule, owner, and the loca
 
 ## Stack
 
-.NET 10 Blazor Server (`src/RotationTracker`), EF Core on Postgres. Docker Compose locally, Kubernetes later. Docker must be running for E2E tests and Compose.
+.NET 11 Blazor Server (`src/RotationTracker`), EF Core on Postgres. Docker Compose locally, Kubernetes later. Docker must be running for E2E tests and Compose.
 
 ```sh
 dotnet build
