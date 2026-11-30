@@ -28,6 +28,19 @@ public sealed class ProjectSteps(IPage page)
         return ProjectListContains(generatedName ?? throw new InvalidOperationException("No generated name in this scenario."));
     }
 
+    [When("I change the name to {string}")]
+    public async Task ChangeName(string name)
+    {
+        await page.GetByLabel("Name").FillAsync(name);
+        await page.GetByLabel("Name").BlurAsync();
+    }
+
+    [Then("I see no error")]
+    public Task SeeNoError()
+    {
+        return Expect(page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
+    }
+
     [Given("a project named {string} exists")]
     public async Task ProjectExists(string name)
     {
