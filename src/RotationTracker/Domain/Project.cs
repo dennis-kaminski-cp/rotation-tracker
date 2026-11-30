@@ -1,5 +1,11 @@
 namespace RotationTracker.Domain;
 
+public sealed record ProjectNameRequired;
+
+public sealed record ProjectNameTooLong(int MaxLength);
+
+public union ProjectCreation(Project, ProjectNameRequired, ProjectNameTooLong);
+
 public sealed class Project
 {
     public const int NameMaxLength = 100;
@@ -13,17 +19,17 @@ public sealed class Project
         Name = name;
     }
 
-    public static Project Create(string name)
+    public static ProjectCreation Create(string name)
     {
         var trimmed = name?.Trim();
         if (string.IsNullOrEmpty(trimmed))
         {
-            throw new ArgumentException("Project name is required.", nameof(name));
+            return new ProjectNameRequired();
         }
 
         if (trimmed.Length > NameMaxLength)
         {
-            throw new ArgumentException($"Project name must be at most {NameMaxLength} characters.", nameof(name));
+            return new ProjectNameTooLong(NameMaxLength);
         }
 
         return new Project(Guid.CreateVersion7(), trimmed);

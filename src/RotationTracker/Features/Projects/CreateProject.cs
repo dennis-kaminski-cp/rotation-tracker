@@ -5,23 +5,27 @@ using RotationTracker.Infrastructure;
 
 namespace RotationTracker.Features.Projects;
 
-public sealed record CreateProjectResult(Guid? ProjectId, string? Error);
+public sealed record ProjectCreated(Guid ProjectId);
+
+public sealed record DuplicateProjectName(string Name);
+
+public union CreateProjectResult(ProjectCreated, ProjectNameRequired, ProjectNameTooLong, DuplicateProjectName);
 
 public sealed class CreateProjectHandler(IDbContextFactory<AppDbContext> dbFactory)
 {
     public async Task<CreateProjectResult> Handle(string name, CancellationToken ct = default)
     {
-        Project project;
-        try
+        return Project.Create(name) switch
         {
-            project = Project.Create(name);
-        }
-        catch (ArgumentException ex)
-        {
-            return new(null, ex.Message);
-        }
+            Project project => await Save(project, ct),
+            ProjectNameRequired error => error,
+            ProjectNameTooLong error => error,
+        };
+    }
 
-        var duplicate = new CreateProjectResult(null, $"A project named '{project.Name}' already exists.");
+    private async Task<CreateProjectResult> Save(Project project, CancellationToken ct)
+    {
+        var duplicate = new DuplicateProjectName(project.Name);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         if (await db.Projects.AnyAsync(p => p.Name == project.Name, ct))
         {
@@ -38,7 +42,7 @@ public sealed class CreateProjectHandler(IDbContextFactory<AppDbContext> dbFacto
             return duplicate;
         }
 
-        return new(project.Id, null);
+        return new ProjectCreated(project.Id);
     }
 
     // The check above misses a concurrent create of the same name; the unique index catches it.

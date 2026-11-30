@@ -7,7 +7,7 @@ public sealed class ProjectTests
     [Fact]
     public void Create_TrimsName()
     {
-        var project = Project.Create("  Payments  ");
+        var project = Assert.IsType<Project>(Project.Create("  Payments  ").Value);
 
         Assert.Equal("Payments", project.Name);
         Assert.NotEqual(Guid.Empty, project.Id);
@@ -18,12 +18,14 @@ public sealed class ProjectTests
     [InlineData("   ")]
     public void Create_RejectsBlankName(string name)
     {
-        Assert.Throws<ArgumentException>(() => Project.Create(name));
+        Assert.IsType<ProjectNameRequired>(Project.Create(name).Value);
     }
 
     [Fact]
     public void Create_RejectsNameLongerThanMax()
     {
-        Assert.Throws<ArgumentException>(() => Project.Create(new string('x', Project.NameMaxLength + 1)));
+        var error = Assert.IsType<ProjectNameTooLong>(Project.Create(new string('x', Project.NameMaxLength + 1)).Value);
+
+        Assert.Equal(Project.NameMaxLength, error.MaxLength);
     }
 }
