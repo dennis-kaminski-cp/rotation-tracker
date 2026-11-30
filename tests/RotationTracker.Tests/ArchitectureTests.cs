@@ -50,6 +50,20 @@ public sealed class ArchitectureTests
         }
     }
 
+    // docs/adr/0007: the domain owns validation rules; pages only map errors to text.
+    [Fact]
+    public void Features_DoNotUseDataAnnotations()
+    {
+        var result = Types.InAssembly(App)
+            .That().ResideInNamespace("RotationTracker.Features")
+            .ShouldNot().HaveDependencyOnAny(
+                "System.ComponentModel.DataAnnotations",
+                "Microsoft.AspNetCore.Components.Forms.DataAnnotationsValidator")
+            .GetResult();
+
+        AssertSuccess(result);
+    }
+
     // CLAUDE.md hard rule: metadata only, never credential values.
     [Fact]
     public void NoPropertyHoldsACredentialValue()

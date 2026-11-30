@@ -9,7 +9,7 @@ public sealed record ProjectCreated(Guid ProjectId);
 
 public sealed record DuplicateProjectName(string Name);
 
-public union CreateProjectResult(ProjectCreated, ProjectNameRequired, ProjectNameTooLong, DuplicateProjectName);
+public union CreateProjectResult(ProjectCreated, ProjectNameRequired, ProjectNameNotPrintableAscii, ProjectNameTooLong, DuplicateProjectName);
 
 public sealed class CreateProjectHandler(IDbContextFactory<AppDbContext> dbFactory)
 {
@@ -19,6 +19,7 @@ public sealed class CreateProjectHandler(IDbContextFactory<AppDbContext> dbFacto
         {
             Project project => await Save(project, ct),
             ProjectNameRequired error => error,
+            ProjectNameNotPrintableAscii error => error,
             ProjectNameTooLong error => error,
         };
     }

@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using RotationTracker.Domain;
 
 namespace RotationTracker.Features.Projects;
@@ -14,6 +13,7 @@ public sealed partial class CreateProjectPage
         {
             ProjectCreated => null,
             ProjectNameRequired => "Project name is required.",
+            ProjectNameNotPrintableAscii => "Project name may only contain ASCII letters, digits, spaces and punctuation.",
             ProjectNameTooLong e => $"Project name must be at most {e.MaxLength} characters.",
             DuplicateProjectName e => $"A project named '{e.Name}' already exists.",
         };
@@ -26,7 +26,6 @@ public sealed partial class CreateProjectPage
 
     private sealed class FormModel
     {
-        [Required, StringLength(Project.NameMaxLength)]
         public string Name { get; set; } = "";
     }
 }

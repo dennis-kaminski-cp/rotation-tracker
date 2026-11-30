@@ -7,16 +7,14 @@
 
 <h1>New project</h1>
 
-<EditForm Model="form" OnValidSubmit="Submit">
-    <DataAnnotationsValidator />
+<EditForm Model="form" OnSubmit="Submit">
     <label>
         Name
         <InputText @bind-Value="form.Name" />
     </label>
-    <ValidationMessage For="() => form.Name" />
     @if (error is not null)
     {
-        <p role="alert">@error</p>
+        <p role="alert" class="validation-message">@error</p>
     }
     <button type="submit">Create</button>
     <a href="projects">Cancel</a>
