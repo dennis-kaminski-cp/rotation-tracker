@@ -12,4 +12,16 @@ Feature: Create project
 
   Scenario: Project name is required
     When I create a project named ""
-    Then I see the error "The Name field is required."
+    Then I see the error "Project name is required."
+
+  Scenario: Whitespace-only project name is required
+    When I create a project named "   "
+    Then I see the error "Project name is required."
+
+  Scenario: Surrounding spaces don't count toward the name length
+    When I create a project named with 100 characters and a leading and trailing space
+    Then the project list contains that name without the spaces
+
+  Scenario: Project name too long
+    When I create a project named with 101 characters
+    Then I see the error "Project name must be at most 100 characters."
