@@ -2,9 +2,11 @@ namespace RotationTracker.Domain;
 
 public sealed record ProjectNameRequired;
 
+public sealed record ProjectNameNotPrintableAscii;
+
 public sealed record ProjectNameTooLong(int MaxLength);
 
-public union ProjectCreation(Project, ProjectNameRequired, ProjectNameTooLong);
+public union ProjectCreation(Project, ProjectNameRequired, ProjectNameNotPrintableAscii, ProjectNameTooLong);
 
 public sealed class Project
 {
@@ -21,10 +23,15 @@ public sealed class Project
 
     public static ProjectCreation Create(string name)
     {
-        var trimmed = name?.Trim();
+        var trimmed = name.Trim();
         if (string.IsNullOrEmpty(trimmed))
         {
             return new ProjectNameRequired();
+        }
+
+        if (trimmed.AsSpan().ContainsAnyExceptInRange(' ', '~'))
+        {
+            return new ProjectNameNotPrintableAscii();
         }
 
         if (trimmed.Length > NameMaxLength)
