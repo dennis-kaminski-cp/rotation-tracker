@@ -13,6 +13,16 @@ public sealed class ProjectTests
         Assert.NotEqual(Guid.Empty, project.Id);
     }
 
+    [Fact]
+    public void Create_AcceptsMaxLengthNameWithSurroundingSpaces()
+    {
+        var name = new string('x', Project.NameMaxLength);
+
+        var project = Assert.IsType<Project>(Project.Create($" {name} ").Value);
+
+        Assert.Equal(name, project.Name);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

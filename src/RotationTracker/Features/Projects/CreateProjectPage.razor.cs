@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using RotationTracker.Domain;
 
 namespace RotationTracker.Features.Projects;
@@ -26,7 +25,6 @@ public sealed partial class CreateProjectPage
 
     private sealed class FormModel
     {
-        [Required, StringLength(Project.NameMaxLength)]
         public string Name { get; set; } = "";
     }
 }
