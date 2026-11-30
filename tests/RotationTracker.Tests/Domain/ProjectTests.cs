@@ -17,11 +17,10 @@ public sealed class ProjectTests
     }
 
     [Theory]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("   ")]
-    public void Create_RejectsBlankName(string? name)
+    public void Create_RejectsBlankName(string name)
     {
         Assert.IsType<ProjectNameRequired>(Project.Create(name).Value);
     }

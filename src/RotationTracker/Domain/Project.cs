@@ -21,9 +21,9 @@ public sealed class Project
         Name = name;
     }
 
-    public static ProjectCreation Create(string? name)
+    public static ProjectCreation Create(string name)
     {
-        var trimmed = name?.Trim();
+        var trimmed = name.Trim();
         if (string.IsNullOrEmpty(trimmed))
         {
             return new ProjectNameRequired();
