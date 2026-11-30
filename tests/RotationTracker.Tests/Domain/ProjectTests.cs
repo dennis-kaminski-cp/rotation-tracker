@@ -7,7 +7,7 @@ public sealed class ProjectTests
     [Theory]
     [InlineData("  Payments  ")]
     [InlineData(" Payments ")]
-    [InlineData(" Payments ")]
+    [InlineData("\u00A0Payments\u00A0")]
     public void Create_TrimsName(string name)
     {
         var project = Assert.IsType<Project>(Project.Create(name).Value);
@@ -58,9 +58,9 @@ public sealed class ProjectTests
     [Theory]
     [InlineData("Café")]
     [InlineData("Pay🚀")]
-    [InlineData("Pay​ments")]
+    [InlineData("Pay\u200Bments")]
     [InlineData("Pay\tments")]
-    [InlineData("​")]
+    [InlineData("\u200B")]
     [InlineData("Pay\u001Fments")]
     [InlineData("Pay\u007Fments")]
     public void Create_RejectsNameThatIsNotPrintableAscii(string name)

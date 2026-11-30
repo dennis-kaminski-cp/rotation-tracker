@@ -26,4 +26,4 @@ Errors show after submit, not live while typing. A new rule is one domain change
 
 ## Enforced by
 
-`ArchitectureTests.Features_DoNotUseDataAnnotations`; `review` for hand-written checks in pages.
+`ArchitectureTests.App_DoesNotUseDataAnnotations`; `review` for hand-written checks in pages.

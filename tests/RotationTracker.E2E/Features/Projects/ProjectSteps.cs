@@ -26,19 +26,19 @@ public sealed class ProjectSteps(IPage page)
     [When("I create a project whose name is {int} {string} characters")]
     public Task CreateProjectOfLength(int length, string character)
     {
-        return CreateProject(string.Concat(Enumerable.Repeat(character, length)));
+        return CreateProject(Repeat(character, length));
     }
 
     [When("I create a project whose name is {int} {string} characters surrounded by spaces")]
     public Task CreateProjectOfLengthWithSpaces(int length, string character)
     {
-        return CreateProject($" {string.Concat(Enumerable.Repeat(character, length))} ");
+        return CreateProject($" {Repeat(character, length)} ");
     }
 
     [Then("the project list contains a project whose name is {int} {string} characters")]
     public Task ProjectListContainsNameOfLength(int length, string character)
     {
-        var name = string.Concat(Enumerable.Repeat(character, length));
+        var name = Repeat(character, length);
         var exactly = new Regex($"^{Regex.Escape(name)}$");
         return Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasTextRegex = exactly })).ToBeVisibleAsync();
     }
@@ -53,5 +53,10 @@ public sealed class ProjectSteps(IPage page)
     public Task SeeError(string message)
     {
         return Expect(page.GetByText(message)).ToBeVisibleAsync();
+    }
+
+    private static string Repeat(string character, int length)
+    {
+        return string.Concat(Enumerable.Repeat(character, length));
     }
 }

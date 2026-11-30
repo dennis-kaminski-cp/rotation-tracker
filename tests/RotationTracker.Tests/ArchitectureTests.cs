@@ -52,10 +52,9 @@ public sealed class ArchitectureTests
 
     // docs/adr/0007: the domain owns validation rules; pages only map errors to text.
     [Fact]
-    public void Features_DoNotUseDataAnnotations()
+    public void App_DoesNotUseDataAnnotations()
     {
         var result = Types.InAssembly(App)
-            .That().ResideInNamespace("RotationTracker.Features")
             .ShouldNot().HaveDependencyOnAny(
                 "System.ComponentModel.DataAnnotations",
                 "Microsoft.AspNetCore.Components.Forms.DataAnnotationsValidator")
