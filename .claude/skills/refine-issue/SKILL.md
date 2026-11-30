@@ -47,6 +47,8 @@ Show the findings (file or issue links), or "nothing found". A hit is a question
 - An owner claim the code contradicts: show the code (file link, what it does) and ask which holds.
 - A request that contradicts an accepted ADR: show the ADR and ask **fit the ADR** / **supersede it** (a decision marked `(ADR)`).
 
+*Rule edges*, drafted or not. For each rule the issue adds or touches (a validation, a limit, uniqueness, a state change), list the inputs at its edges: empty, whitespace only, at the limit and one over, Unicode (emoji, combining and invisible characters), near-duplicates (case, surrounding or invisible characters), a repeated or concurrent submit. Read how the code handles each today. Show the list with what happens now, then ask in one round which are in scope: each becomes a scenario or a line under Out. Edges the build would otherwise discover are this step's job.
+
 Done when no question is open. List the decisions the spec rests on, then write it.
 
 ## 3. Split
@@ -97,7 +99,7 @@ Design: needed / skip, and why. Slices likely touched. Assumptions. Risks.
 
 Scenarios describe what the user sees in the browser, in glossary terms: they become the E2E `.feature` file. A bug gets a scenario that fails today. Swap the type label if refinement changed it (an `idea` becomes `feature` or `chore`).
 
-**Design or skip.** Recommend design when the domain model changes or a page is added or reshaped; skip it for small fixes and text changes.
+**Design or skip.** Recommend design when the domain model changes, a page is added or reshaped, or the fix removes or moves a mechanism the user sees (a validator, a check, a button state); its pre-mortem is the only one before the build. Skip it only for text changes and fixes that change nothing else.
 
 Show the issue link, then ask both questions in one `AskUserQuestion` call, naming issue number and title:
 

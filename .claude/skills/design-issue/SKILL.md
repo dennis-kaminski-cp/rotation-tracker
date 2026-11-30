@@ -42,9 +42,11 @@ A decision with one obvious answer from the code and the patterns: decide it and
 
 **UI.** Show an ASCII wireframe per new or changed page. For a new page or a reshaped one, also offer an HTML mock: inline HTML styled like the app (`src/RotationTracker/wwwroot/app.css`), passed straight to `html_preview`, then `html_render` in the thread; no file. The owner reacts to the picture; the wireframe that goes into the issue is the agreed one.
 
+**Behaviour diff.** For every mechanism the design removes, replaces or bypasses (a validator, an attribute, an event handler, a button state, a check in a handler), write what the user saw before and what they see after: messages, when they appear and clear, what is enabled while a request runs, what a second click does. Each difference is a decision: keep the behaviour, or ask. "UI unchanged" is a claim this list has to back.
+
 **Scope drift.** When the design needs a different Scope or Scenarios, ask. On yes, edit those sections and add a line under Decisions. A bigger change goes back to refine.
 
-Done when every scenario maps to a slice, every new rule has its owning aggregate and a unit test, every new or changed page has an agreed wireframe, and no question is open.
+Done when every scenario maps to a slice, every new rule has its owning aggregate and a unit test, every new or changed page has an agreed wireframe, every behaviour difference is decided, and no question is open.
 
 ## 4. Write and approve
 
@@ -84,6 +86,12 @@ Navigation in and out. Validation messages.
 One entry per decision that meets the ADR bar in `CLAUDE.md`, including the spec's `(ADR)` decisions: title, context, decision, rejected alternatives, enforced by (the test or analyzer to add, or `review`), and which ADR it supersedes. The build writes them to `docs/adr/`. Otherwise "none".
 ````
 
+**Pre-mortem.** With the design in the issue, start a fresh-context reviewer: Agent tool, `subagent_type` `general-purpose`, `model` `opus`, foreground. Give it only this prompt, so your reasoning doesn't steer it:
+
+> Read issue N (`gh issue view N`): its spec and `## Design`. Then read the code they touch in `<repo path>`, and the `review-pr` skill (`.claude/skills/review-pr/SKILL.md`), which will review the PR built from this design. Read-only. Predict what that review and real users will find once this is built exactly as designed: edge cases of each rule, behaviour the design removes or changes without saying so, invariants outside the domain, decisions left open or decided twice. Return each finding with the scenario or design line it affects and a proposed fix.
+
+Each finding becomes one of: a design change you decide (an obvious one, listed), a question to the owner (same rounds as section 3), a line under Scope → Out, or a rejection you state with why. Edit the issue, then show the findings and what you did with each, before asking for approval.
+
 Show the issue link, then ask both questions in one `AskUserQuestion` call, naming issue number and title:
 
 1. Approve the design: **approve** / **change something**.
@@ -91,4 +99,4 @@ Show the issue link, then ask both questions in one `AskUserQuestion` call, nami
 
 A change goes into the issue, then ask again. On approval, replace `stage:designing` with `stage:ready` and post the approval comment. Continue here runs `build-issue`, which moves this thread into a fresh worktree.
 
-Done when the Design section has every subsection filled (or "none"), the stage label matches the owner's choice, and `git status` shows a clean tree on the branch you started on, and the build is running or the owner chose stop.
+Done when the Design section has every subsection filled (or "none"), every pre-mortem finding is handled, the stage label matches the owner's choice, and `git status` shows a clean tree on the branch you started on, and the build is running or the owner chose stop.
