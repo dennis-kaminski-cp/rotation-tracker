@@ -78,6 +78,39 @@ public sealed class ArchitectureTests
         AssertSuccess(result);
     }
 
+    // docs/adr/0006: expected failures are union values, not exceptions.
+    [Fact]
+    public void DomainFactoriesAndHandlers_ReturnUnions()
+    {
+        var factories = App.GetTypes()
+            .Where(t => t.Namespace == "RotationTracker.Domain")
+            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            .Where(m => m.Name == "Create")
+            .Select(m => (Method: m, Result: m.ReturnType));
+
+        var handlers = App.GetTypes()
+            .Where(t => t.Name.EndsWith("Handler", StringComparison.Ordinal))
+            .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            .Where(m => m.Name == "Handle")
+            .Select(m => (Method: m, Result: UnwrapTask(m.ReturnType)));
+
+        var checkedMethods = factories.Concat(handlers).ToArray();
+        var offenders = checkedMethods
+            .Where(x => !typeof(System.Runtime.CompilerServices.IUnion).IsAssignableFrom(x.Result))
+            .Select(x => $"{x.Method.DeclaringType?.Name}.{x.Method.Name} returns {x.Result.Name}")
+            .ToArray();
+
+        Assert.NotEmpty(checkedMethods);
+        Assert.Empty(offenders);
+    }
+
+    private static Type UnwrapTask(Type type)
+    {
+        return type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Task<>)
+            ? type.GetGenericArguments()[0]
+            : type;
+    }
+
     // Analyzers and dotnet format skip @code in .razor files; logic goes in a .razor.cs code-behind.
     [Fact]
     public void RazorFiles_HaveNoCodeBlocks()
