@@ -21,25 +21,21 @@ public sealed partial class CreateProjectPage
         }
 
         submitting = true;
-        try
+        error = await Handler.Handle(form.Name) switch
         {
-            error = await Handler.Handle(form.Name) switch
-            {
-                ProjectCreated => null,
-                ProjectNameRequired => "Project name is required.",
-                ProjectNameTooLong e => $"Project name must be at most {e.MaxLength} characters.",
-                DuplicateProjectName e => $"A project named '{e.Name}' already exists.",
-            };
-        }
-        finally
-        {
-            submitting = false;
-        }
+            ProjectCreated => null,
+            ProjectNameRequired => "Project name is required.",
+            ProjectNameTooLong e => $"Project name must be at most {e.MaxLength} characters.",
+            DuplicateProjectName e => $"A project named '{e.Name}' already exists.",
+        };
 
         if (error is null)
         {
             Navigation.NavigateTo("projects");
+            return;
         }
+
+        submitting = false;
     }
 
     private sealed class FormModel

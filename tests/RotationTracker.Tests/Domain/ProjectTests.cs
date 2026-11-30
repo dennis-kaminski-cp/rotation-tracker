@@ -37,6 +37,7 @@ public sealed class ProjectTests
     [InlineData("   ")]
     [InlineData("\u200B\uFEFF")]
     [InlineData(" \u200B ")]
+    [InlineData("\U000E0041\U000E0042")]
     public void Create_RejectsBlankName(string name)
     {
         Assert.IsType<ProjectNameRequired>(Project.Create(name).Value);

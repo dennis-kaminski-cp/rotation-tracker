@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace RotationTracker.Domain;
 
@@ -24,7 +25,7 @@ public sealed class Project
     public static ProjectCreation Create(string name)
     {
         var trimmed = name?.Trim();
-        if (trimmed is null || trimmed.All(IsInvisible))
+        if (trimmed is null || trimmed.EnumerateRunes().All(IsInvisible))
         {
             return new ProjectNameRequired();
         }
@@ -38,8 +39,8 @@ public sealed class Project
         return new Project(Guid.CreateVersion7(), trimmed);
     }
 
-    private static bool IsInvisible(char c)
+    private static bool IsInvisible(Rune r)
     {
-        return char.IsWhiteSpace(c) || char.GetUnicodeCategory(c) == UnicodeCategory.Format;
+        return Rune.IsWhiteSpace(r) || Rune.GetUnicodeCategory(r) == UnicodeCategory.Format;
     }
 }
