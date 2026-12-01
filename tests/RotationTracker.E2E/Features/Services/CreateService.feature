@@ -25,7 +25,7 @@ Feature: Create service
 
   Scenario: Service name is required
     When I create a service named "" in project "Payments"
-    Then I see the error "The Name field is required."
+    Then I see the error "Service name is required."
 
   Scenario: Description is limited to 500 characters
     When I create a service named "Checkout API" with a 501-character description in project "Payments"

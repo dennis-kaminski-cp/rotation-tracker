@@ -60,7 +60,7 @@ public sealed class ServiceSteps(IPage page)
     [Then("I see an error that the description is too long")]
     public Task SeeDescriptionTooLong()
     {
-        return Expect(page.GetByText("The field Description must be a string with a maximum length of 500.")).ToBeVisibleAsync();
+        return Expect(page.GetByText("Description must be at most 500 characters.")).ToBeVisibleAsync();
     }
 
     // Blazor navigates in-page after a create, without a load event, so poll the URL instead of waiting for navigation.
