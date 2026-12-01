@@ -22,7 +22,7 @@ jobs:
       - run: dotnet format --verify-no-changes --no-restore
       - run: pwsh tests/RotationTracker.E2E/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
       - run: dotnet test -c Release --no-build
-      - if: failure()
+      - if: failure() || cancelled()
         uses: actions/upload-artifact@v5
         with:
           name: e2e-evidence

@@ -85,7 +85,7 @@ public sealed partial class TestRun
     public static async Task StopScenarioAsync(IBrowserContext context, ScenarioContext scenario)
     {
         var number = Interlocked.Increment(ref scenarioNumber);
-        var trace = scenario.TestError is null ? null : TracePath(number, scenario.ScenarioInfo.Title);
+        var trace = scenario.ScenarioExecutionStatus == ScenarioExecutionStatus.OK ? null : TracePath(number, scenario.ScenarioInfo.Title);
         try
         {
             await context.Tracing.StopAsync(new() { Path = trace });

@@ -5,7 +5,7 @@ namespace RotationTracker.E2E.Hooks;
 // Writes the in-process app's log to a file, so a failed CI run can be read afterwards.
 public sealed class FileLoggerProvider(string path) : ILoggerProvider
 {
-    private readonly StreamWriter writer = new(path, append: false) { AutoFlush = true };
+    private readonly StreamWriter writer = new(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete)) { AutoFlush = true };
     private readonly Lock gate = new();
 
     public ILogger CreateLogger(string categoryName)
