@@ -1,21 +1,20 @@
 @page "/projects/new"
-@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@rendermode InteractiveServer
 @inject CreateProjectHandler Handler
 @inject NavigationManager Navigation
 
 <PageTitle>New project</PageTitle>
 
-<h1>New project</h1>
+<MudText Typo="Typo.h3" HtmlTag="h1" Class="mb-4">New project</MudText>
 
-<EditForm Model="form" OnSubmit="Submit">
-    <label>
-        Name
-        <InputText @bind-Value="form.Name" disabled="@submitting" />
-    </label>
-    @if (error is not null)
-    {
-        <p role="alert" class="validation-message">@error</p>
-    }
-    <button type="submit" disabled="@submitting">Create</button>
-    <a href="projects">Cancel</a>
-</EditForm>
+<div class="new-project-form">
+    <EditForm Model="form" OnSubmit="Submit">
+        <MudTextField @bind-Value="form.Name" Label="Name" Immediate="true" Disabled="@Locked" Class="mb-4" />
+        @if (error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-4">@error</MudAlert>
+        }
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="@Locked">Create</MudButton>
+        <MudButton Href="projects" Color="Color.Primary">Cancel</MudButton>
+    </EditForm>
+</div>

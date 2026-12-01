@@ -5,24 +5,23 @@
 
 <PageTitle>Projects</PageTitle>
 
-<h1>Projects</h1>
+<MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4">
+    <MudText Typo="Typo.h3" HtmlTag="h1">Projects</MudText>
+    <MudButton Href="projects/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">New project</MudButton>
+</MudStack>
 
-<a href="projects/new">New project</a>
-
-@if (projects is null)
+@if (projects.Count == 0)
 {
-    <p>Loading…</p>
-}
-else if (projects.Count == 0)
-{
-    <p>No projects yet.</p>
+    <MudText>No projects yet.</MudText>
 }
 else
 {
-    <ul>
-        @foreach (var name in projects)
-        {
-            <li>@name</li>
-        }
-    </ul>
+    <MudPaper>
+        <ul class="project-list">
+            @foreach (var name in projects)
+            {
+                <li><MudText>@name</MudText></li>
+            }
+        </ul>
+    </MudPaper>
 }

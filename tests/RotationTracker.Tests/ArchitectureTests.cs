@@ -129,13 +129,57 @@ public sealed class ArchitectureTests
     public void RazorFiles_HaveNoCodeBlocks()
     {
         var src = Path.Combine(RepoRoot(), "src");
-        var offenders = Directory.EnumerateFiles(src, "*.razor", SearchOption.AllDirectories)
-            .Where(f => File.ReadAllText(f).Contains("@code", StringComparison.Ordinal)
-                || File.ReadAllText(f).Contains("@functions", StringComparison.Ordinal))
-            .Select(f => Path.GetRelativePath(src, f))
+        var offenders = FilesContaining(src, "*.razor", "@code")
+            .Concat(FilesContaining(src, "*.razor", "@functions"))
             .ToArray();
 
         Assert.Empty(offenders);
+    }
+
+    // docs/adr/0009: static SSR by default; a page that takes input opts into interactive server (prerendered, inputs locked until interactive).
+    [Fact]
+    public void RenderModes_AreStaticByDefaultOrInteractiveServer()
+    {
+        const string Allowed = "@rendermode InteractiveServer";
+        var src = Path.Combine(RepoRoot(), "src");
+        var offenders = Directory.EnumerateFiles(src, "*.razor", SearchOption.AllDirectories)
+            .Select(f => (File: Path.GetRelativePath(src, f), Text: File.ReadAllText(f)))
+            .Where(x => x.Text.Replace(Allowed, "", StringComparison.Ordinal).Contains("@rendermode", StringComparison.Ordinal)
+                || (IsRoot(x.File) && x.Text.Contains(Allowed, StringComparison.Ordinal)))
+            .Select(x => x.File)
+            .Concat(FilesContaining(src, "*.razor*", "[RenderMode"))
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    // docs/adr/0008: custom CSS lives in app.css or a scoped .razor.css; assets (fonts, scripts, styles) are served by the app itself.
+    [Fact]
+    public void RazorFiles_HaveNoInlineStylesOrExternalAssets()
+    {
+        var src = Path.Combine(RepoRoot(), "src");
+        var offenders = FilesContaining(src, "*.razor", "style=")
+            .Concat(FilesContaining(src, "*.razor", "<style"))
+            .Concat(FilesContaining(src, "*.razor", "href=\"http"))
+            .Concat(FilesContaining(src, "*.razor", "src=\"http"))
+            .Concat(FilesContaining(src, "*.css", "url(http"))
+            .Concat(FilesContaining(src, "*.css", "@import"))
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    private static IEnumerable<string> FilesContaining(string src, string pattern, string text)
+    {
+        return Directory.EnumerateFiles(src, pattern, SearchOption.AllDirectories)
+            .Where(f => File.ReadAllText(f).Contains(text, StringComparison.OrdinalIgnoreCase))
+            .Select(f => Path.GetRelativePath(src, f));
+    }
+
+    private static bool IsRoot(string file)
+    {
+        var name = Path.GetFileName(file);
+        return name is "App.razor" or "Routes.razor";
     }
 
     private static void AssertSuccess(TestResult result)
