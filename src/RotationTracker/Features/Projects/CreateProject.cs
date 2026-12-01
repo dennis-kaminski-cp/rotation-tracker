@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using RotationTracker.Domain;
 using RotationTracker.Infrastructure;
 
@@ -38,21 +37,11 @@ public sealed class CreateProjectHandler(IDbContextFactory<AppDbContext> dbFacto
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation("IX_Projects_Name"))
         {
             return duplicate;
         }
 
         return new ProjectCreated(project.Id);
-    }
-
-    // The check above misses a concurrent create of the same name; the unique index catches it.
-    private static bool IsUniqueViolation(DbUpdateException ex)
-    {
-        return ex.InnerException is PostgresException
-        {
-            SqlState: PostgresErrorCodes.UniqueViolation,
-            ConstraintName: "IX_Projects_Name",
-        };
     }
 }

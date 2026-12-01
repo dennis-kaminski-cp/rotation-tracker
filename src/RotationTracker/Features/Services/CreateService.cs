@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using RotationTracker.Domain;
 using RotationTracker.Infrastructure;
 
@@ -11,7 +10,7 @@ public sealed record ProjectNotFound;
 
 public sealed record DuplicateServiceName(string Name, string ProjectName);
 
-public union CreateServiceResult(ServiceCreated, ProjectNotFound, ServiceNameRequired, ServiceNameHasControlCharacters, ServiceNameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong, DuplicateServiceName);
+public union CreateServiceResult(ServiceCreated, ProjectNotFound, ServiceNameRequired, ServiceNameNotPrintableAscii, ServiceNameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong, DuplicateServiceName);
 
 public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFactory)
 {
@@ -28,7 +27,7 @@ public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFacto
         {
             Service service => await Save(db, service, projectName, ct),
             ServiceNameRequired error => error,
-            ServiceNameHasControlCharacters error => error,
+            ServiceNameNotPrintableAscii error => error,
             ServiceNameTooLong error => error,
             ServiceDescriptionHasControlCharacters error => error,
             ServiceDescriptionTooLong error => error,
@@ -48,21 +47,11 @@ public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFacto
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation("IX_Services_ProjectId_Name"))
         {
             return duplicate;
         }
 
         return new ServiceCreated(service.Id);
-    }
-
-    // The check above misses a concurrent create of the same name; the unique index catches it.
-    private static bool IsUniqueViolation(DbUpdateException ex)
-    {
-        return ex.InnerException is PostgresException
-        {
-            SqlState: PostgresErrorCodes.UniqueViolation,
-            ConstraintName: "IX_Services_ProjectId_Name",
-        };
     }
 }
