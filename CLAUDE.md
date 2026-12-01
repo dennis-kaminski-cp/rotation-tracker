@@ -48,6 +48,7 @@ Lint: `.editorconfig` holds the style rules, `Directory.Build.props` makes every
   - `Features/<Area>/<UseCase>.feature` plus a `<Area>Steps.cs` next to it.
   - Steps drive the browser only; never set up data by calling handlers or the database directly.
   - The database is truncated before each scenario, so scenarios must not depend on each other.
+  - A failed scenario leaves `<NN> <title>.zip` (Playwright trace) and `app.log` in `tests/RotationTracker.E2E/bin/<config>/net11.0/e2e-evidence/`; CI uploads them as the `e2e-evidence` artifact.
 
 ## Feature workflow (BDD outside, TDD inside)
 

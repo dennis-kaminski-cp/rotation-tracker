@@ -19,7 +19,7 @@ namespace RotationTracker.E2E.Hooks;
 // Failed scenarios leave a Playwright trace in EvidenceDirectory, next to the app log;
 // open a trace with `pwsh bin/<config>/net11.0/playwright.ps1 show-trace <file>`.
 [Binding]
-public sealed class TestRun
+public sealed partial class TestRun
 {
     private static readonly string EvidenceDirectory = Path.Combine(AppContext.BaseDirectory, "e2e-evidence");
     private static FileLoggerProvider appLog = null!;
@@ -37,12 +37,17 @@ public sealed class TestRun
             throw new InvalidOperationException("Playwright browser install failed.");
         }
 
-        if (Directory.Exists(EvidenceDirectory))
+        foreach (var file in Directory.CreateDirectory(EvidenceDirectory).EnumerateFiles())
         {
-            Directory.Delete(EvidenceDirectory, recursive: true);
+            try
+            {
+                file.Delete();
+            }
+            catch (IOException)
+            {
+                // Still open in a trace viewer or editor: leave it, the run goes on.
+            }
         }
-
-        Directory.CreateDirectory(EvidenceDirectory);
         appLog = new FileLoggerProvider(Path.Combine(EvidenceDirectory, "app.log"));
 
         database = new PostgreSqlBuilder("postgres:18").Build();
@@ -71,9 +76,9 @@ public sealed class TestRun
     {
         await ResetDatabaseAsync();
         var context = await browser.NewContextAsync(new() { BaseURL = app.ClientOptions.BaseAddress.ToString() });
+        container.RegisterInstanceAs(context);
         await context.Tracing.StartAsync(new() { Screenshots = true, Snapshots = true });
         container.RegisterInstanceAs(await context.NewPageAsync());
-        container.RegisterInstanceAs(context);
     }
 
     [AfterScenario]
@@ -81,14 +86,27 @@ public sealed class TestRun
     {
         var number = Interlocked.Increment(ref scenarioNumber);
         var trace = scenario.TestError is null ? null : TracePath(number, scenario.ScenarioInfo.Title);
-        await context.Tracing.StopAsync(new() { Path = trace });
-        await context.CloseAsync();
+        try
+        {
+            await context.Tracing.StopAsync(new() { Path = trace });
+        }
+        catch (PlaywrightException e)
+        {
+            LogTraceNotSaved(appLog.CreateLogger(nameof(TestRun)), e, scenario.ScenarioInfo.Title);
+        }
+        finally
+        {
+            await context.CloseAsync();
+        }
     }
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Saving the trace of '{Scenario}' failed")]
+    private static partial void LogTraceNotSaved(ILogger logger, Exception exception, string scenario);
+
+    // Artifact uploads reject characters like " : < > | * ?, so keep only safe ones.
     private static string TracePath(int number, string title)
     {
-        var invalid = Path.GetInvalidFileNameChars();
-        var name = new string([.. title.Select(c => invalid.Contains(c) ? '_' : c)]);
+        var name = new string([.. title.Select(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-' ? c : '_')]);
         return Path.Combine(EvidenceDirectory, $"{number:00} {name}.zip");
     }
 
