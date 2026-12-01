@@ -11,3 +11,7 @@
     margin: 4px 0 0;
     padding-left: 20px;
 }
+
+.service-list ::deep .service-description {
+    white-space: pre-line;
+}

@@ -11,7 +11,7 @@ public sealed partial class ListProjectsPage
         await using var db = await DbFactory.CreateDbContextAsync();
         var services = (await db.Services.OrderBy(s => s.Name).Select(s => new { s.ProjectId, Row = new ServiceRow(s.Name, s.Description) }).ToListAsync())
             .ToLookup(s => s.ProjectId, s => s.Row);
-        var all = await db.Projects.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
+        var all = await db.Projects.OrderBy(p => p.Name).Select(p => new { p.Id, p.Name }).ToListAsync();
         projects = [.. all.Select(p => new ProjectRow(p.Id, p.Name, [.. services[p.Id]]))];
     }
 
