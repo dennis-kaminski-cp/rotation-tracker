@@ -76,6 +76,6 @@ public sealed class ServiceSteps(IPage page)
 
     private ILocator ServiceItem(string project, string name)
     {
-        return ProjectSection(project).GetByRole(AriaRole.Listitem).Filter(new() { HasText = name });
+        return ProjectSection(project).GetByRole(AriaRole.Listitem).Filter(new() { Has = page.GetByText(name, new() { Exact = true }) });
     }
 }

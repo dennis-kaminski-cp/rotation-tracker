@@ -37,7 +37,7 @@ else
                                 <MudText Inline="true">@service.Name</MudText>
                                 @if (service.Description is not null)
                                 {
-                                    <MudText Inline="true" Class="mud-text-secondary"> — @service.Description</MudText>
+                                    <MudText Inline="true" Class="mud-text-secondary">@(" — " + service.Description)</MudText>
                                 }
                             </li>
                         }

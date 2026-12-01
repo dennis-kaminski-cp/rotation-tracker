@@ -9,9 +9,9 @@ public sealed partial class ListProjectsPage
     protected override async Task OnInitializedAsync()
     {
         await using var db = await DbFactory.CreateDbContextAsync();
-        var services = (await db.Services.OrderBy(s => s.Name).ToListAsync())
-            .ToLookup(s => s.ProjectId, s => new ServiceRow(s.Name, s.Description));
-        var all = await db.Projects.OrderBy(p => p.Name).ToListAsync();
+        var services = (await db.Services.OrderBy(s => s.Name).Select(s => new { s.ProjectId, Row = new ServiceRow(s.Name, s.Description) }).ToListAsync())
+            .ToLookup(s => s.ProjectId, s => s.Row);
+        var all = await db.Projects.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
         projects = [.. all.Select(p => new ProjectRow(p.Id, p.Name, [.. services[p.Id]]))];
     }
 
