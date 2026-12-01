@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MudBlazor.Services;
 using RotationTracker.Components;
 using RotationTracker.Features.Projects;
 using RotationTracker.Infrastructure;
@@ -10,6 +11,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddHealthChecks();
+builder.Services.AddMudServices();
 
 builder.Services.AddScoped<CreateProjectHandler>();
 
