@@ -21,7 +21,7 @@ MudBlazor ([ADR 0008](0008-use-mudblazor-for-ui-components.md)) works best inter
 
 ## Consequences
 
-Read-only pages stay plain HTTP: fast, cacheable, and unaffected by reconnects. Interactive pages take a moment to come alive. A page that needs a popover-based component must host its provider itself.
+Read-only pages stay plain HTTP: fast, cacheable, and unaffected by reconnects. Interactive pages take a moment to come alive. A page that needs a popover-based component must host its provider itself. Because `HeadOutlet` stays static, an interactive page's `<PageTitle>` does not reach the browser tab, and `FocusOnNavigate` does not move focus to its `<h1>` (true for New project since #23). Fixing that means an interactive `HeadOutlet`, which needs a new ADR.
 
 ## Enforced by
 

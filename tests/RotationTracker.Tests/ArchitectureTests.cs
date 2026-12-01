@@ -129,10 +129,8 @@ public sealed class ArchitectureTests
     public void RazorFiles_HaveNoCodeBlocks()
     {
         var src = Path.Combine(RepoRoot(), "src");
-        var offenders = Directory.EnumerateFiles(src, "*.razor", SearchOption.AllDirectories)
-            .Where(f => File.ReadAllText(f).Contains("@code", StringComparison.Ordinal)
-                || File.ReadAllText(f).Contains("@functions", StringComparison.Ordinal))
-            .Select(f => Path.GetRelativePath(src, f))
+        var offenders = FilesContaining(src, "*.razor", "@code")
+            .Concat(FilesContaining(src, "*.razor", "@functions"))
             .ToArray();
 
         Assert.Empty(offenders);
@@ -155,14 +153,17 @@ public sealed class ArchitectureTests
         Assert.Empty(offenders);
     }
 
-    // docs/adr/0008: custom CSS lives in app.css or a scoped .razor.css; assets are served by the app itself.
+    // docs/adr/0008: custom CSS lives in app.css or a scoped .razor.css; assets (fonts, scripts, styles) are served by the app itself.
     [Fact]
     public void RazorFiles_HaveNoInlineStylesOrExternalAssets()
     {
         var src = Path.Combine(RepoRoot(), "src");
         var offenders = FilesContaining(src, "*.razor", "style=")
-            .Concat(FilesContaining(src, "App.razor", "http://"))
-            .Concat(FilesContaining(src, "App.razor", "https://"))
+            .Concat(FilesContaining(src, "*.razor", "<style"))
+            .Concat(FilesContaining(src, "*.razor", "href=\"http"))
+            .Concat(FilesContaining(src, "*.razor", "src=\"http"))
+            .Concat(FilesContaining(src, "*.css", "url(http"))
+            .Concat(FilesContaining(src, "*.css", "@import"))
             .ToArray();
 
         Assert.Empty(offenders);

@@ -27,4 +27,4 @@ New pages get a consistent look with little markup. The app depends on MudBlazor
 
 ## Enforced by
 
-`ArchitectureTests.RazorFiles_HaveNoInlineStylesOrExternalAssets` (no inline styles, no externally hosted assets in `App.razor`); `review` for which components a page uses.
+`ArchitectureTests.RazorFiles_HaveNoInlineStylesOrExternalAssets` (no inline styles or `<style>` blocks, no externally hosted assets in `.razor` or `.css` files); `review` for which components a page uses.
