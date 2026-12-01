@@ -149,9 +149,30 @@ public sealed class ArchitectureTests
             .Where(x => x.Text.Replace(Allowed, "", StringComparison.Ordinal).Contains("@rendermode", StringComparison.Ordinal)
                 || (IsRoot(x.File) && x.Text.Contains(Allowed, StringComparison.Ordinal)))
             .Select(x => x.File)
+            .Concat(FilesContaining(src, "*.razor*", "[RenderMode"))
             .ToArray();
 
         Assert.Empty(offenders);
+    }
+
+    // docs/adr/0008: custom CSS lives in app.css or a scoped .razor.css; assets are served by the app itself.
+    [Fact]
+    public void RazorFiles_HaveNoInlineStylesOrExternalAssets()
+    {
+        var src = Path.Combine(RepoRoot(), "src");
+        var offenders = FilesContaining(src, "*.razor", "style=")
+            .Concat(FilesContaining(src, "App.razor", "http://"))
+            .Concat(FilesContaining(src, "App.razor", "https://"))
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    private static IEnumerable<string> FilesContaining(string src, string pattern, string text)
+    {
+        return Directory.EnumerateFiles(src, pattern, SearchOption.AllDirectories)
+            .Where(f => File.ReadAllText(f).Contains(text, StringComparison.OrdinalIgnoreCase))
+            .Select(f => Path.GetRelativePath(src, f));
     }
 
     private static bool IsRoot(string file)
