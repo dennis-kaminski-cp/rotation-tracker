@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Playwright;
 using Reqnroll;
 using Reqnroll.BoDi;
@@ -15,9 +16,14 @@ namespace RotationTracker.E2E.Hooks;
 
 // One Postgres container and one app instance per test run, on random ports,
 // so several worktrees can run the suite at the same time.
+// Failed scenarios leave a Playwright trace in EvidenceDirectory, next to the app log;
+// open a trace with `pwsh bin/<config>/net11.0/playwright.ps1 show-trace <file>`.
 [Binding]
 public sealed class TestRun
 {
+    private static readonly string EvidenceDirectory = Path.Combine(AppContext.BaseDirectory, "e2e-evidence");
+    private static FileLoggerProvider appLog = null!;
+    private static int scenarioNumber;
     private static PostgreSqlContainer database = null!;
     private static AppFactory app = null!;
     private static IPlaywright playwright = null!;
@@ -31,10 +37,18 @@ public sealed class TestRun
             throw new InvalidOperationException("Playwright browser install failed.");
         }
 
+        if (Directory.Exists(EvidenceDirectory))
+        {
+            Directory.Delete(EvidenceDirectory, recursive: true);
+        }
+
+        Directory.CreateDirectory(EvidenceDirectory);
+        appLog = new FileLoggerProvider(Path.Combine(EvidenceDirectory, "app.log"));
+
         database = new PostgreSqlBuilder("postgres:18").Build();
         await database.StartAsync();
 
-        app = new AppFactory(database.GetConnectionString());
+        app = new AppFactory(database.GetConnectionString(), appLog);
         app.UseKestrel(0);
         app.StartServer();
 
@@ -49,6 +63,7 @@ public sealed class TestRun
         playwright.Dispose();
         await app.DisposeAsync();
         await database.DisposeAsync();
+        appLog.Dispose();
     }
 
     [BeforeScenario]
@@ -56,14 +71,25 @@ public sealed class TestRun
     {
         await ResetDatabaseAsync();
         var context = await browser.NewContextAsync(new() { BaseURL = app.ClientOptions.BaseAddress.ToString() });
+        await context.Tracing.StartAsync(new() { Screenshots = true, Snapshots = true });
         container.RegisterInstanceAs(await context.NewPageAsync());
         container.RegisterInstanceAs(context);
     }
 
     [AfterScenario]
-    public static Task StopScenarioAsync(IBrowserContext context)
+    public static async Task StopScenarioAsync(IBrowserContext context, ScenarioContext scenario)
     {
-        return context.CloseAsync();
+        var number = Interlocked.Increment(ref scenarioNumber);
+        var trace = scenario.TestError is null ? null : TracePath(number, scenario.ScenarioInfo.Title);
+        await context.Tracing.StopAsync(new() { Path = trace });
+        await context.CloseAsync();
+    }
+
+    private static string TracePath(int number, string title)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var name = new string([.. title.Select(c => invalid.Contains(c) ? '_' : c)]);
+        return Path.Combine(EvidenceDirectory, $"{number:00} {name}.zip");
     }
 
     private static async Task ResetDatabaseAsync()
@@ -75,11 +101,14 @@ public sealed class TestRun
         await db.Database.ExecuteSqlRawAsync(sql);
     }
 
-    private sealed class AppFactory(string connectionString) : WebApplicationFactory<Program>
+    private sealed class AppFactory(string connectionString, FileLoggerProvider log) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Development");
+            builder.ConfigureLogging(logging => logging
+                .AddProvider(log)
+                .AddFilter<FileLoggerProvider>("Microsoft.AspNetCore.Components", LogLevel.Debug));
             builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
