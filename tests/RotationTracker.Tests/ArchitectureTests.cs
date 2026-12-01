@@ -138,6 +138,28 @@ public sealed class ArchitectureTests
         Assert.Empty(offenders);
     }
 
+    // docs/adr/0009: static SSR by default; a page that takes input opts into interactive server, prerender off.
+    [Fact]
+    public void RenderModes_AreStaticByDefaultAndInteractiveWithoutPrerender()
+    {
+        const string Allowed = "@rendermode @(new InteractiveServerRenderMode(prerender: false))";
+        var src = Path.Combine(RepoRoot(), "src");
+        var offenders = Directory.EnumerateFiles(src, "*.razor", SearchOption.AllDirectories)
+            .Select(f => (File: Path.GetRelativePath(src, f), Text: File.ReadAllText(f)))
+            .Where(x => x.Text.Replace(Allowed, "", StringComparison.Ordinal).Contains("@rendermode", StringComparison.Ordinal)
+                || (IsRoot(x.File) && x.Text.Contains(Allowed, StringComparison.Ordinal)))
+            .Select(x => x.File)
+            .ToArray();
+
+        Assert.Empty(offenders);
+    }
+
+    private static bool IsRoot(string file)
+    {
+        var name = Path.GetFileName(file);
+        return name is "App.razor" or "Routes.razor";
+    }
+
     private static void AssertSuccess(TestResult result)
     {
         Assert.True(result.IsSuccessful, "Failing types: " + string.Join(", ", result.FailingTypeNames ?? []));
