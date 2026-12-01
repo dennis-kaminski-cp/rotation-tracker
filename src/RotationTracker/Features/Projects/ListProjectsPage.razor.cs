@@ -4,7 +4,7 @@ namespace RotationTracker.Features.Projects;
 
 public sealed partial class ListProjectsPage
 {
-    private List<string>? projects;
+    private List<string> projects = [];
 
     protected override async Task OnInitializedAsync()
     {

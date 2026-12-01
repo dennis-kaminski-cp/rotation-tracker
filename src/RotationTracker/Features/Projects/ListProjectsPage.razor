@@ -10,11 +10,7 @@
     <MudButton Href="projects/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">New project</MudButton>
 </MudStack>
 
-@if (projects is null)
-{
-    <MudText>Loading…</MudText>
-}
-else if (projects.Count == 0)
+@if (projects.Count == 0)
 {
     <MudText>No projects yet.</MudText>
 }
