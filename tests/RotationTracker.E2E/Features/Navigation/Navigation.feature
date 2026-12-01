@@ -13,3 +13,7 @@ Feature: Navigation
   Scenario: An unknown page keeps the navigation
     When I open a page that doesn't exist
     Then I see "Projects" in the navigation
+
+  Scenario: The browser tab names the page
+    Given I am on the new project page
+    Then the browser tab shows "New project"

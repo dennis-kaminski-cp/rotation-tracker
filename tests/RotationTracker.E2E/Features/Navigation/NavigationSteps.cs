@@ -37,6 +37,12 @@ public sealed class NavigationSteps(IPage page)
         return Expect(NavLink(name)).ToBeVisibleAsync();
     }
 
+    [Then("the browser tab shows {string}")]
+    public Task BrowserTabShows(string title)
+    {
+        return Expect(page).ToHaveTitleAsync(title);
+    }
+
     [Then("I see the project list")]
     public Task SeeProjectList()
     {
