@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Reqnroll;
 using static Microsoft.Playwright.Assertions;
@@ -11,7 +12,7 @@ public sealed class ServiceSteps(IPage page)
     public async Task ServiceExists(string project, string name)
     {
         await CreateService(name, project);
-        await page.WaitForURLAsync("**/projects");
+        await Expect(page).ToHaveURLAsync(ProjectListUrl());
     }
 
     [When("I create a service named {string} in project {string}")]
@@ -60,6 +61,12 @@ public sealed class ServiceSteps(IPage page)
     public Task SeeDescriptionTooLong()
     {
         return Expect(page.GetByText("The field Description must be a string with a maximum length of 500.")).ToBeVisibleAsync();
+    }
+
+    // Blazor navigates in-page after a create, without a load event, so poll the URL instead of waiting for navigation.
+    private static Regex ProjectListUrl()
+    {
+        return new Regex("/projects$");
     }
 
     private ILocator ProjectSection(string project)
