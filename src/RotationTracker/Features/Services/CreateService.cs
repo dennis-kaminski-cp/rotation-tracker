@@ -10,7 +10,7 @@ public sealed record ProjectNotFound;
 
 public sealed record DuplicateServiceName(string Name, string ProjectName);
 
-public union CreateServiceResult(ServiceCreated, ProjectNotFound, ServiceNameRequired, ServiceNameNotPrintableAscii, ServiceNameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong, DuplicateServiceName);
+public union CreateServiceResult(ServiceCreated, ProjectNotFound, NameRequired, NameNotPrintableAscii, NameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong, DuplicateServiceName);
 
 public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFactory)
 {
@@ -25,10 +25,10 @@ public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFacto
 
         return Service.Create(projectId, name, description) switch
         {
-            Service service => await Save(db, service, projectName, ct),
-            ServiceNameRequired error => error,
-            ServiceNameNotPrintableAscii error => error,
-            ServiceNameTooLong error => error,
+            Service service => await Save(db, service, projectName.Value, ct),
+            NameRequired error => error,
+            NameNotPrintableAscii error => error,
+            NameTooLong error => error,
             ServiceDescriptionHasControlCharacters error => error,
             ServiceDescriptionTooLong error => error,
         };
@@ -36,7 +36,7 @@ public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFacto
 
     private static async Task<CreateServiceResult> Save(AppDbContext db, Service service, string projectName, CancellationToken ct)
     {
-        var duplicate = new DuplicateServiceName(service.Name, projectName);
+        var duplicate = new DuplicateServiceName(service.Name.Value, projectName);
         if (await db.Services.AnyAsync(s => s.ProjectId == service.ProjectId && s.Name == service.Name, ct))
         {
             return duplicate;

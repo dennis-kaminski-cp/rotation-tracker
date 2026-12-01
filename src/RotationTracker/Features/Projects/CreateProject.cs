@@ -8,7 +8,7 @@ public sealed record ProjectCreated(Guid ProjectId);
 
 public sealed record DuplicateProjectName(string Name);
 
-public union CreateProjectResult(ProjectCreated, ProjectNameRequired, ProjectNameNotPrintableAscii, ProjectNameTooLong, DuplicateProjectName);
+public union CreateProjectResult(ProjectCreated, NameRequired, NameNotPrintableAscii, NameTooLong, DuplicateProjectName);
 
 public sealed class CreateProjectHandler(IDbContextFactory<AppDbContext> dbFactory)
 {
@@ -17,15 +17,15 @@ public sealed class CreateProjectHandler(IDbContextFactory<AppDbContext> dbFacto
         return Project.Create(name) switch
         {
             Project project => await Save(project, ct),
-            ProjectNameRequired error => error,
-            ProjectNameNotPrintableAscii error => error,
-            ProjectNameTooLong error => error,
+            NameRequired error => error,
+            NameNotPrintableAscii error => error,
+            NameTooLong error => error,
         };
     }
 
     private async Task<CreateProjectResult> Save(Project project, CancellationToken ct)
     {
-        var duplicate = new DuplicateProjectName(project.Name);
+        var duplicate = new DuplicateProjectName(project.Name.Value);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         if (await db.Projects.AnyAsync(p => p.Name == project.Name, ct))
         {

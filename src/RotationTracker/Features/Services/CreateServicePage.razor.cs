@@ -21,7 +21,7 @@ public sealed partial class CreateServicePage
     protected override async Task OnInitializedAsync()
     {
         await using var db = await DbFactory.CreateDbContextAsync();
-        projectName = await db.Projects.Where(p => p.Id == ProjectId).Select(p => p.Name).SingleOrDefaultAsync();
+        projectName = (await db.Projects.Where(p => p.Id == ProjectId).Select(p => p.Name).SingleOrDefaultAsync())?.Value;
         loaded = true;
     }
 
@@ -48,11 +48,11 @@ public sealed partial class CreateServicePage
         {
             ServiceCreated => null,
             ProjectNotFound => "Project not found.",
-            ServiceNameRequired => "The Name field is required.",
-            ServiceNameNotPrintableAscii => "Service name may only contain ASCII letters, digits, spaces and punctuation.",
+            NameRequired => "Service name is required.",
+            NameNotPrintableAscii => "Service name may only contain ASCII letters, digits, spaces and punctuation.",
             ServiceDescriptionHasControlCharacters => "Description may only contain printable characters, line breaks and tabs.",
-            ServiceNameTooLong e => $"The field Name must be a string with a maximum length of {e.MaxLength}.",
-            ServiceDescriptionTooLong e => $"The field Description must be a string with a maximum length of {e.MaxLength}.",
+            NameTooLong e => $"Service name must be at most {e.MaxLength} characters.",
+            ServiceDescriptionTooLong e => $"Description must be at most {e.MaxLength} characters.",
             DuplicateServiceName e => $"A service named '{e.Name}' already exists in project '{e.ProjectName}'.",
         };
     }

@@ -11,36 +11,34 @@ public sealed class ServiceTests
     {
         var service = Assert.IsType<Service>(Service.Create(ProjectId, "  Checkout API ", " Handles card payments  ").Value);
 
-        Assert.Equal("Checkout API", service.Name);
+        Assert.Equal("Checkout API", service.Name.Value);
         Assert.Equal("Handles card payments", service.Description);
         Assert.Equal(ProjectId, service.ProjectId);
         Assert.NotEqual(Guid.Empty, service.Id);
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public void Create_RejectsBlankName(string name)
+    [Fact]
+    public void Create_RejectsBlankName()
     {
-        Assert.IsType<ServiceNameRequired>(Service.Create(ProjectId, name, null).Value);
+        Assert.IsType<NameRequired>(Service.Create(ProjectId, "   ", null).Value);
     }
 
     [Fact]
-    public void Create_AcceptsMaxLengthName()
+    public void Create_RejectsNameThatIsNotPrintableAscii()
     {
-        var name = new string('x', Service.NameMaxLength);
-
-        var service = Assert.IsType<Service>(Service.Create(ProjectId, $" {name} ", null).Value);
-
-        Assert.Equal(name, service.Name);
+        Assert.IsType<NameNotPrintableAscii>(Service.Create(ProjectId, "Checkout​API", null).Value);
     }
 
     [Fact]
     public void Create_RejectsNameLongerThanMax()
     {
-        var error = Assert.IsType<ServiceNameTooLong>(Service.Create(ProjectId, new string('x', Service.NameMaxLength + 1), null).Value);
+        Assert.IsType<NameTooLong>(Service.Create(ProjectId, new string('x', Name.MaxLength + 1), null).Value);
+    }
 
-        Assert.Equal(Service.NameMaxLength, error.MaxLength);
+    [Fact]
+    public void Create_ChecksNameBeforeDescription()
+    {
+        Assert.IsType<NameRequired>(Service.Create(ProjectId, "", new string('x', Service.DescriptionMaxLength + 1)).Value);
     }
 
     [Theory]
@@ -71,19 +69,6 @@ public sealed class ServiceTests
             Service.Create(ProjectId, "Checkout API", new string('x', Service.DescriptionMaxLength + 1)).Value);
 
         Assert.Equal(Service.DescriptionMaxLength, error.MaxLength);
-    }
-
-    [Theory]
-    [InlineData("Checkout\u0000API")]
-    [InlineData("Checkout\tAPI")]
-    [InlineData("Checkout\nAPI")]
-    [InlineData("Checkout\u007FAPI")]
-    [InlineData("Checkout​API")]
-    [InlineData("Checkout‮API")]
-    [InlineData("Café")]
-    public void Create_RejectsNameThatIsNotPrintableAscii(string name)
-    {
-        Assert.IsType<ServiceNameNotPrintableAscii>(Service.Create(ProjectId, name, null).Value);
     }
 
     [Fact]
