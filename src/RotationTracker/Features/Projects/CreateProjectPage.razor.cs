@@ -8,6 +8,9 @@ public sealed partial class CreateProjectPage
     private string? error;
     private bool submitting;
 
+    // Prerendered markup can't submit; inputs unlock once the circuit is live.
+    private bool Locked => !RendererInfo.IsInteractive || submitting;
+
     private async Task Submit()
     {
         if (submitting)

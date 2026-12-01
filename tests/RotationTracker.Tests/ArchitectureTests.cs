@@ -136,11 +136,11 @@ public sealed class ArchitectureTests
         Assert.Empty(offenders);
     }
 
-    // docs/adr/0009: static SSR by default; a page that takes input opts into interactive server, prerender off.
+    // docs/adr/0009: static SSR by default; a page that takes input opts into interactive server (prerendered, inputs locked until interactive).
     [Fact]
-    public void RenderModes_AreStaticByDefaultAndInteractiveWithoutPrerender()
+    public void RenderModes_AreStaticByDefaultOrInteractiveServer()
     {
-        const string Allowed = "@rendermode @(new InteractiveServerRenderMode(prerender: false))";
+        const string Allowed = "@rendermode InteractiveServer";
         var src = Path.Combine(RepoRoot(), "src");
         var offenders = Directory.EnumerateFiles(src, "*.razor", SearchOption.AllDirectories)
             .Select(f => (File: Path.GetRelativePath(src, f), Text: File.ReadAllText(f)))

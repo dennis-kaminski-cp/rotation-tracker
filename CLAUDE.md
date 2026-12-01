@@ -14,7 +14,7 @@ The app tracks rotation **metadata** only: policy, schedule, owner, and the loca
 
 ## Stack
 
-.NET 11 Blazor (`src/RotationTracker`): static SSR by default, interactive server per page that takes input (ADR 0009), UI from MudBlazor (ADR 0008). EF Core on Postgres. Docker Compose locally, Kubernetes later. Docker must be running for E2E tests and Compose.
+.NET 11 Blazor (`src/RotationTracker`): static SSR by default, prerendered interactive server per page that takes input, inputs locked until interactive (ADR 0009), UI from MudBlazor (ADR 0008). EF Core on Postgres. Docker Compose locally, Kubernetes later. Docker must be running for E2E tests and Compose.
 
 ```sh
 dotnet build
