@@ -20,7 +20,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             service.Property(s => s.Name).HasMaxLength(Service.NameMaxLength);
             service.Property(s => s.Description).HasMaxLength(Service.DescriptionMaxLength);
-            service.HasOne<Project>().WithMany().HasForeignKey(s => s.ProjectId);
+            service.HasOne<Project>().WithMany().HasForeignKey(s => s.ProjectId).OnDelete(DeleteBehavior.Restrict);
             service.HasIndex(s => new { s.ProjectId, s.Name }).IsUnique();
         });
     }

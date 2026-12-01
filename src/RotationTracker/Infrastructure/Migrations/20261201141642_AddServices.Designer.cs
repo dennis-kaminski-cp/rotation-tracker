@@ -12,7 +12,7 @@ using RotationTracker.Infrastructure;
 namespace RotationTracker.Infrastructure.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261201140313_AddServices")]
+[Migration("20261201141642_AddServices")]
 partial class AddServices
 {
     /// <inheritdoc />
@@ -75,7 +75,7 @@ partial class AddServices
                 b.HasOne("RotationTracker.Domain.Project", null)
                     .WithMany()
                     .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 #pragma warning restore 612, 618

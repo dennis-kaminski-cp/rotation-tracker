@@ -28,7 +28,7 @@ public partial class AddServices : Migration
                     column: x => x.ProjectId,
                     principalTable: "Projects",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                    onDelete: ReferentialAction.Restrict);
             });
 
         migrationBuilder.CreateIndex(
