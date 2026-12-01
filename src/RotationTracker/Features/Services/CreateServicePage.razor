@@ -1,0 +1,33 @@
+@page "/projects/{ProjectId:guid}/services/new"
+@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
+@using RotationTracker.Infrastructure
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject CreateServiceHandler Handler
+@inject NavigationManager Navigation
+
+<PageTitle>New service</PageTitle>
+
+@if (loaded && projectName is null)
+{
+    <MudText Typo="Typo.h3" HtmlTag="h1" Class="mb-4">New service</MudText>
+    <MudAlert Severity="Severity.Error" Class="mb-4">Project not found.</MudAlert>
+    <MudButton Href="projects" Color="Color.Primary">Back to projects</MudButton>
+}
+else if (projectName is not null)
+{
+    <MudText Typo="Typo.h3" HtmlTag="h1" Class="mb-4">New service in @projectName</MudText>
+
+    <div class="new-service-form">
+        <EditForm Model="form" OnSubmit="Submit">
+            <MudTextField @bind-Value="form.Name" Label="Name" Immediate="true" Disabled="@Locked" Class="mb-4" />
+            <MudTextField @bind-Value="form.Description" Label="Description" Immediate="true" Disabled="@Locked" Lines="3" Class="mb-4" />
+            @if (error is not null)
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4">@error</MudAlert>
+            }
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="@Locked">Create</MudButton>
+            <MudButton Href="projects" Color="Color.Primary">Cancel</MudButton>
+        </EditForm>
+    </div>
+}

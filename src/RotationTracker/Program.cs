@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using RotationTracker.Components;
 using RotationTracker.Features.Projects;
+using RotationTracker.Features.Services;
 using RotationTracker.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddMudServices();
 
 builder.Services.AddScoped<CreateProjectHandler>();
+builder.Services.AddScoped<CreateServiceHandler>();
 
 var app = builder.Build();
 
