@@ -5,17 +5,14 @@
 
 <PageTitle>New project</PageTitle>
 
-<h1>New project</h1>
+<MudText Typo="Typo.h3" HtmlTag="h1" Class="mb-4">New project</MudText>
 
 <EditForm Model="form" OnSubmit="Submit">
-    <label>
-        Name
-        <InputText @bind-Value="form.Name" disabled="@submitting" />
-    </label>
+    <MudTextField @bind-Value="form.Name" Label="Name" Immediate="true" Disabled="@submitting" Class="mb-4" Style="max-width: 420px" />
     @if (error is not null)
     {
-        <p role="alert" class="validation-message">@error</p>
+        <MudAlert Severity="Severity.Error" Class="mb-4" Style="max-width: 520px">@error</MudAlert>
     }
-    <button type="submit" disabled="@submitting">Create</button>
-    <a href="projects">Cancel</a>
+    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="@submitting">Create</MudButton>
+    <MudButton Href="projects" Color="Color.Primary">Cancel</MudButton>
 </EditForm>

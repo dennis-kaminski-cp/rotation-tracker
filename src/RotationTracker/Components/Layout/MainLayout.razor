@@ -1,6 +1,21 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-@Body
+<MudThemeProvider />
+
+<MudLayout>
+    <MudAppBar>
+        <MudText Typo="Typo.h6" HtmlTag="span">Rotation Tracker</MudText>
+        <MudSpacer />
+        <nav aria-label="Main">
+            <MudButton Href="projects" Color="Color.Inherit">Projects</MudButton>
+        </nav>
+    </MudAppBar>
+    <MudMainContent>
+        <MudContainer Class="mt-6">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
