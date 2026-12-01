@@ -1,9 +1,10 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 
 namespace RotationTracker.E2E.Hooks;
 
 // Writes the in-process app's log to a file, so a failed CI run can be read afterwards.
-public sealed class FileLoggerProvider(string path) : ILoggerProvider
+public sealed class FileLoggerProvider(string path, TimeProvider time) : ILoggerProvider
 {
     private readonly StreamWriter writer = new(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete)) { AutoFlush = true };
     private readonly Lock gate = new();
@@ -25,7 +26,7 @@ public sealed class FileLoggerProvider(string path) : ILoggerProvider
     {
         lock (gate)
         {
-            writer.WriteLine(line);
+            writer.WriteLine($"{time.GetUtcNow().ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)} {line}");
         }
     }
 
@@ -44,8 +45,7 @@ public sealed class FileLoggerProvider(string path) : ILoggerProvider
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
-            var time = TimeProvider.System.GetUtcNow().ToString("HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture);
-            provider.Write($"{time} {logLevel} {category}: {formatter(state, exception)}");
+            provider.Write($"{logLevel} {category}: {formatter(state, exception)}");
             if (exception is not null)
             {
                 provider.Write(exception.ToString());

@@ -48,7 +48,8 @@ public sealed partial class TestRun
                 // Still open in a trace viewer or editor: leave it, the run goes on.
             }
         }
-        appLog = new FileLoggerProvider(Path.Combine(EvidenceDirectory, "app.log"));
+
+        appLog = new FileLoggerProvider(Path.Combine(EvidenceDirectory, "app.log"), TimeProvider.System);
 
         database = new PostgreSqlBuilder("postgres:18").Build();
         await database.StartAsync();
@@ -64,11 +65,29 @@ public sealed partial class TestRun
     [AfterTestRun]
     public static async Task StopAsync()
     {
-        await browser.DisposeAsync();
-        playwright.Dispose();
-        await app.DisposeAsync();
-        await database.DisposeAsync();
-        appLog.Dispose();
+        // BeforeTestRun may have failed partway (e.g. Docker not running): dispose only what started.
+        try
+        {
+            if (browser is not null)
+            {
+                await browser.DisposeAsync();
+            }
+
+            playwright?.Dispose();
+            if (app is not null)
+            {
+                await app.DisposeAsync();
+            }
+
+            if (database is not null)
+            {
+                await database.DisposeAsync();
+            }
+        }
+        finally
+        {
+            appLog?.Dispose();
+        }
     }
 
     [BeforeScenario]
