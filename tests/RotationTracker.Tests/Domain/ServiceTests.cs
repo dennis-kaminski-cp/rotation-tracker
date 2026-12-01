@@ -78,9 +78,12 @@ public sealed class ServiceTests
     [InlineData("Checkout\tAPI")]
     [InlineData("Checkout\nAPI")]
     [InlineData("Checkout\u007FAPI")]
-    public void Create_RejectsNameWithControlCharacters(string name)
+    [InlineData("Checkout​API")]
+    [InlineData("Checkout‮API")]
+    [InlineData("Café")]
+    public void Create_RejectsNameThatIsNotPrintableAscii(string name)
     {
-        Assert.IsType<ServiceNameHasControlCharacters>(Service.Create(ProjectId, name, null).Value);
+        Assert.IsType<ServiceNameNotPrintableAscii>(Service.Create(ProjectId, name, null).Value);
     }
 
     [Fact]

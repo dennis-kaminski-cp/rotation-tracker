@@ -2,7 +2,7 @@ namespace RotationTracker.Domain;
 
 public sealed record ServiceNameRequired;
 
-public sealed record ServiceNameHasControlCharacters;
+public sealed record ServiceNameNotPrintableAscii;
 
 public sealed record ServiceNameTooLong(int MaxLength);
 
@@ -10,7 +10,7 @@ public sealed record ServiceDescriptionHasControlCharacters;
 
 public sealed record ServiceDescriptionTooLong(int MaxLength);
 
-public union ServiceCreation(Service, ServiceNameRequired, ServiceNameHasControlCharacters, ServiceNameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong);
+public union ServiceCreation(Service, ServiceNameRequired, ServiceNameNotPrintableAscii, ServiceNameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong);
 
 public sealed class Service
 {
@@ -38,9 +38,9 @@ public sealed class Service
             return new ServiceNameRequired();
         }
 
-        if (trimmedName.Any(char.IsControl))
+        if (trimmedName.AsSpan().ContainsAnyExceptInRange(' ', '~'))
         {
-            return new ServiceNameHasControlCharacters();
+            return new ServiceNameNotPrintableAscii();
         }
 
         if (trimmedName.Length > NameMaxLength)

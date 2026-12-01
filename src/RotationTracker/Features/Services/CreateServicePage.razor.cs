@@ -49,7 +49,7 @@ public sealed partial class CreateServicePage
             ServiceCreated => null,
             ProjectNotFound => "Project not found.",
             ServiceNameRequired => "The Name field is required.",
-            ServiceNameHasControlCharacters => "Service name may not contain control characters such as tabs or line breaks.",
+            ServiceNameNotPrintableAscii => "Service name may only contain ASCII letters, digits, spaces and punctuation.",
             ServiceDescriptionHasControlCharacters => "Description may only contain printable characters, line breaks and tabs.",
             ServiceNameTooLong e => $"The field Name must be a string with a maximum length of {e.MaxLength}.",
             ServiceDescriptionTooLong e => $"The field Description must be a string with a maximum length of {e.MaxLength}.",
