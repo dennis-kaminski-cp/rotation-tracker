@@ -72,4 +72,28 @@ public sealed class ServiceTests
 
         Assert.Equal(Service.DescriptionMaxLength, error.MaxLength);
     }
+
+    [Theory]
+    [InlineData("Checkout\u0000API")]
+    [InlineData("Checkout\tAPI")]
+    [InlineData("Checkout\nAPI")]
+    [InlineData("Checkout\u007FAPI")]
+    public void Create_RejectsNameWithControlCharacters(string name)
+    {
+        Assert.IsType<ServiceNameHasControlCharacters>(Service.Create(ProjectId, name, null).Value);
+    }
+
+    [Fact]
+    public void Create_RejectsDescriptionWithNul()
+    {
+        Assert.IsType<ServiceDescriptionHasControlCharacters>(Service.Create(ProjectId, "Checkout API", "Card\u0000payments").Value);
+    }
+
+    [Fact]
+    public void Create_AcceptsDescriptionOnSeveralLines()
+    {
+        var service = Assert.IsType<Service>(Service.Create(ProjectId, "Checkout API", "Handles\r\ncard\tpayments").Value);
+
+        Assert.Equal("Handles\r\ncard\tpayments", service.Description);
+    }
 }

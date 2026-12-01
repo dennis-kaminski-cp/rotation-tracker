@@ -2,11 +2,15 @@ namespace RotationTracker.Domain;
 
 public sealed record ServiceNameRequired;
 
+public sealed record ServiceNameHasControlCharacters;
+
 public sealed record ServiceNameTooLong(int MaxLength);
+
+public sealed record ServiceDescriptionHasControlCharacters;
 
 public sealed record ServiceDescriptionTooLong(int MaxLength);
 
-public union ServiceCreation(Service, ServiceNameRequired, ServiceNameTooLong, ServiceDescriptionTooLong);
+public union ServiceCreation(Service, ServiceNameRequired, ServiceNameHasControlCharacters, ServiceNameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong);
 
 public sealed class Service
 {
@@ -34,17 +38,42 @@ public sealed class Service
             return new ServiceNameRequired();
         }
 
+        if (trimmedName.Any(char.IsControl))
+        {
+            return new ServiceNameHasControlCharacters();
+        }
+
         if (trimmedName.Length > NameMaxLength)
         {
             return new ServiceNameTooLong(NameMaxLength);
         }
 
-        var trimmedDescription = description?.Trim();
-        if (trimmedDescription?.Length > DescriptionMaxLength)
+        var trimmedDescription = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        if (DescriptionError(trimmedDescription) is { } error)
+        {
+            return error;
+        }
+
+        return new Service(Guid.CreateVersion7(), projectId, trimmedName, trimmedDescription);
+    }
+
+    private static ServiceCreation? DescriptionError(string? description)
+    {
+        if (description is null)
+        {
+            return null;
+        }
+
+        if (description.Any(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t')))
+        {
+            return new ServiceDescriptionHasControlCharacters();
+        }
+
+        if (description.Length > DescriptionMaxLength)
         {
             return new ServiceDescriptionTooLong(DescriptionMaxLength);
         }
 
-        return new Service(Guid.CreateVersion7(), projectId, trimmedName, string.IsNullOrEmpty(trimmedDescription) ? null : trimmedDescription);
+        return null;
     }
 }

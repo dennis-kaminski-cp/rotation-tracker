@@ -11,7 +11,7 @@ public sealed record ProjectNotFound;
 
 public sealed record DuplicateServiceName(string Name, string ProjectName);
 
-public union CreateServiceResult(ServiceCreated, ProjectNotFound, ServiceNameRequired, ServiceNameTooLong, ServiceDescriptionTooLong, DuplicateServiceName);
+public union CreateServiceResult(ServiceCreated, ProjectNotFound, ServiceNameRequired, ServiceNameHasControlCharacters, ServiceNameTooLong, ServiceDescriptionHasControlCharacters, ServiceDescriptionTooLong, DuplicateServiceName);
 
 public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFactory)
 {
@@ -28,7 +28,9 @@ public sealed class CreateServiceHandler(IDbContextFactory<AppDbContext> dbFacto
         {
             Service service => await Save(db, service, projectName, ct),
             ServiceNameRequired error => error,
+            ServiceNameHasControlCharacters error => error,
             ServiceNameTooLong error => error,
+            ServiceDescriptionHasControlCharacters error => error,
             ServiceDescriptionTooLong error => error,
         };
     }
