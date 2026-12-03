@@ -1,95 +1,81 @@
 using Microsoft.EntityFrameworkCore;
+using RotationTracker.Components;
 
 namespace RotationTracker.Features.Projects;
 
 public sealed partial class ListProjectsPage : IDisposable
 {
-    // ADR 0010: a confirm needs a second click at least ConfirmAfter and at most ArmedFor after the first.
-    private static readonly TimeSpan ConfirmAfter = TimeSpan.FromMilliseconds(500);
-    private static readonly TimeSpan ArmedFor = TimeSpan.FromSeconds(5);
-
     private List<ProjectRow> projects = [];
-    private Guid? armed;
-    private bool confirmReady;
+    private ArmedConfirmation confirmation = null!;
     private bool deleting;
-    private CancellationTokenSource? arming;
 
     // Prerendered markup can't delete; buttons unlock once the circuit is live.
     private bool Locked => !RendererInfo.IsInteractive || deleting;
 
     protected override Task OnInitializedAsync()
     {
+        confirmation = new ArmedConfirmation(Time);
+        confirmation.Changed += OnConfirmationChanged;
         return Load();
     }
 
     public void Dispose()
     {
-        Disarm();
+        confirmation.Changed -= OnConfirmationChanged;
+        confirmation.Dispose();
     }
 
     private async Task Load()
     {
-        await using var db = await DbFactory.CreateDbContextAsync(CancellationToken.None);
-        var services = (await db.Services.OrderBy(s => s.Name).Select(s => new { s.Id, s.ProjectId, s.Name, s.Description }).ToListAsync(CancellationToken.None))
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var services = (await db.Services.OrderBy(s => s.Name).Select(s => new { s.Id, s.ProjectId, s.Name, s.Description }).ToListAsync())
             .ToLookup(s => s.ProjectId, s => new ServiceRow(s.Id, s.Name.Value, s.Description));
-        var all = await db.Projects.OrderBy(p => p.Name).Select(p => new { p.Id, p.Name }).ToListAsync(CancellationToken.None);
+        var all = await db.Projects.OrderBy(p => p.Name).Select(p => new { p.Id, p.Name }).ToListAsync();
         projects = [.. all.Select(p => new ProjectRow(p.Id, p.Name.Value, [.. services[p.Id]]))];
+    }
+
+    // Timers fire off the renderer's thread.
+    private void OnConfirmationChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private bool IsArmed(Guid serviceId)
     {
-        return armed == serviceId;
+        return confirmation.IsArmed(serviceId);
     }
 
     // aria-disabled, not disabled: a disabled button loses keyboard focus, so Enter could not confirm.
     private string? ConfirmPending(Guid serviceId)
     {
-        return IsArmed(serviceId) && !confirmReady ? "true" : null;
+        return confirmation.IsPending(serviceId) ? "true" : null;
     }
 
-    private Task ClickDelete(Guid serviceId)
+    private async Task ClickDelete(Guid serviceId)
     {
         if (Locked)
         {
-            return Task.CompletedTask;
-        }
-
-        return IsArmed(serviceId) ? Confirm(serviceId) : Arm(serviceId);
-    }
-
-    private async Task Arm(Guid serviceId)
-    {
-        Disarm();
-        armed = serviceId;
-        arming = new CancellationTokenSource();
-        var token = arming.Token;
-
-        if (!await Wait(ConfirmAfter, token))
-        {
             return;
         }
 
-        confirmReady = true;
-        StateHasChanged();
-
-        if (await Wait(ArmedFor - ConfirmAfter, token))
+        if (!confirmation.IsArmed(serviceId))
         {
-            Disarm();
-        }
-    }
-
-    private async Task Confirm(Guid serviceId)
-    {
-        if (!confirmReady || deleting)
-        {
+            confirmation.Arm(serviceId);
             return;
         }
 
+        if (confirmation.TryConfirm(serviceId))
+        {
+            await Delete(serviceId);
+        }
+    }
+
+    private async Task Delete(Guid serviceId)
+    {
         deleting = true;
-        Disarm();
         try
         {
-            var result = await Handler.Handle(serviceId, CancellationToken.None);
+            var result = await Handler.Handle(serviceId);
             await (result switch
             {
                 ServiceDeleted => Load(),
@@ -100,22 +86,6 @@ public sealed partial class ListProjectsPage : IDisposable
         {
             deleting = false;
         }
-    }
-
-    private void Disarm()
-    {
-        arming?.Cancel();
-        arming?.Dispose();
-        arming = null;
-        armed = null;
-        confirmReady = false;
-    }
-
-    // False when cancelled: a re-arm, a confirm or leaving the page ends this wait without throwing.
-    private async Task<bool> Wait(TimeSpan delay, CancellationToken token)
-    {
-        await Task.Delay(delay, Time, token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
-        return !token.IsCancellationRequested;
     }
 
     private sealed record ProjectRow(Guid Id, string Name, List<ServiceRow> Services);
