@@ -33,9 +33,9 @@ public sealed partial class CreateProjectPage
         return result switch
         {
             ProjectCreated => null,
-            ProjectNameRequired => "Project name is required.",
-            ProjectNameNotPrintableAscii => "Project name may only contain ASCII letters, digits, spaces and punctuation.",
-            ProjectNameTooLong e => $"Project name must be at most {e.MaxLength} characters.",
+            NameRequired => "Project name is required.",
+            NameNotPrintableAscii => "Project name may only contain ASCII letters, digits, spaces and punctuation.",
+            NameTooLong e => $"Project name must be at most {e.MaxLength} characters.",
             DuplicateProjectName e => $"A project named '{e.Name}' already exists.",
         };
     }

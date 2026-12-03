@@ -12,7 +12,7 @@ public sealed class ProjectSteps(IPage page)
     public async Task ProjectExists(string name)
     {
         await CreateProject(name);
-        await page.WaitForURLAsync("**/projects");
+        await Expect(page).ToHaveURLAsync(ProjectListUrl());
     }
 
     [When("I create a project named {string}")]
@@ -51,7 +51,7 @@ public sealed class ProjectSteps(IPage page)
     [Then("the project list contains {string}")]
     public Task ProjectListContains(string name)
     {
-        return Expect(page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = name })).ToBeVisibleAsync();
+        return Expect(ProjectItemNamed(name)).ToBeVisibleAsync();
     }
 
     [Then("the project list contains {string} exactly once")]
@@ -79,6 +79,12 @@ public sealed class ProjectSteps(IPage page)
         await NameField().FillAsync(name);
     }
 
+    // Blazor navigates in-page after a create, without a load event, so poll the URL instead of waiting for navigation.
+    private static Regex ProjectListUrl()
+    {
+        return new Regex("/projects$");
+    }
+
     private ILocator NameField()
     {
         return page.GetByLabel("Name");
@@ -86,8 +92,7 @@ public sealed class ProjectSteps(IPage page)
 
     private ILocator ProjectItemNamed(string name)
     {
-        var exactly = new Regex($"^{Regex.Escape(name)}$");
-        return page.GetByRole(AriaRole.Listitem).Filter(new() { HasTextRegex = exactly });
+        return page.GetByRole(AriaRole.Region, new() { Name = name, Exact = true });
     }
 
     private ILocator CreateButton()
