@@ -34,7 +34,8 @@ Lint: `.editorconfig` holds the style rules, `Directory.Build.props` makes every
 
 - `Domain/`: aggregates and value objects. Invariants live here (e.g. `Project.Create` validates), not in handlers.
 - `Features/<Area>/`: one slice per use case: handler + Razor page together. Handlers coordinate; no MediatR. A use case without its own page (e.g. deleting a service from the projects list) puts its handler in the slice of the page that triggers it: slices don't depend on each other.
-- `Components/`: app shell and UI building blocks shared across slices (e.g. `ConfirmButton`, ADR 0010).
+- `Components/`: app shell and UI building blocks shared across slices (e.g. `Confirmation/`, ADR 0010).
+- Component state lives in the component's `.razor.cs`; no view model per page. Extract it into a plain class only when several components share it or it has logic worth unit-testing without rendering. Name it like Blazor does (`*Context`, `*State`, e.g. `ConfirmationContext`), and share it with a cascading value from an owning component (like `EditForm`/`EditContext`) or, across pages, a scoped service.
 - Results: expected failures are values, not exceptions. Domain factories and handlers return a `union` of success or typed error records; the page `switch`es over it (no discard, so a new case fails the build) and maps errors to text. Unexpected and infrastructure failures stay exceptions.
 - `Infrastructure/`: `AppDbContext`, EF mappings, migrations.
 

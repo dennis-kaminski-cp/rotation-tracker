@@ -12,8 +12,8 @@
 
 - A destructive action's button arms on the first click: it reads "Confirm <action>" in the filled error colour. A second click on it acts.
 - The second click counts only between 500 ms and 5 s after the first. Earlier (a double-click, key repeat), the armed button is `aria-disabled` (not `disabled`, which would drop keyboard focus) and the server ignores the click. After 5 s the button disarms; a confirm that arrives later arms again instead of acting.
-- Times come from the injected `TimeProvider`. `Components/ConfirmButton` is the button; `Components/ArmedConfirmation` holds the rule. A page passes one `ArmedConfirmation` to all its `ConfirmButton`s.
-- One armed button per page: arming another disarms the first, and a stale timer never disarms a button armed after it.
+- Times come from the injected `TimeProvider`. `Components/Confirmation/` holds it, shaped like `EditForm`/`EditContext`: `ConfirmationContext` is the rule, `ConfirmButton` the button, and `ConfirmScope` owns one context and cascades it to the buttons inside it.
+- One armed button per scope (normally one scope per page): arming another disarms the first, and a stale timer never disarms a button armed after it.
 
 ## Rejected alternatives
 
@@ -26,4 +26,4 @@ A page with a destructive button takes input in the sense of [ADR 0009](0009-sta
 
 ## Enforced by
 
-`ArmedConfirmationTests` (timing, one armed key, stale timers, with `FakeTimeProvider`); `DeleteService.feature` ("Delete a service after confirming", "An unconfirmed delete expires and keeps the service", "Double-clicking Delete does not delete the service", "Arming another service disarms the first"); `review` for other destructive actions.
+`ConfirmationContextTests` (timing, one armed key, stale timers, with `FakeTimeProvider`); `DeleteService.feature` ("Delete a service after confirming", "An unconfirmed delete expires and keeps the service", "Double-clicking Delete does not delete the service", "Arming another service disarms the first"); `review` for other destructive actions.

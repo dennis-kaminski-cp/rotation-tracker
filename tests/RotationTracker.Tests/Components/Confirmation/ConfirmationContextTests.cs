@@ -1,19 +1,19 @@
 using Microsoft.Extensions.Time.Testing;
-using RotationTracker.Components;
+using RotationTracker.Components.Confirmation;
 
-namespace RotationTracker.Tests.Components;
+namespace RotationTracker.Tests.Components.Confirmation;
 
-public sealed class ArmedConfirmationTests : IDisposable
+public sealed class ConfirmationContextTests : IDisposable
 {
     private static readonly Guid First = Guid.CreateVersion7();
     private static readonly Guid Second = Guid.CreateVersion7();
 
     private readonly FakeTimeProvider time = new();
-    private readonly ArmedConfirmation confirmation;
+    private readonly ConfirmationContext confirmation;
 
-    public ArmedConfirmationTests()
+    public ConfirmationContextTests()
     {
-        confirmation = new ArmedConfirmation(time);
+        confirmation = new ConfirmationContext(time);
     }
 
     public void Dispose()

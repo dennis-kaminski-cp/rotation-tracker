@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Components;
 
-namespace RotationTracker.Components;
+namespace RotationTracker.Components.Confirmation;
 
-// ADR 0010: a destructive button. Buttons that share one ArmedConfirmation have at most one armed between them.
+// ADR 0010: a destructive button. It must sit inside a ConfirmScope, which has at most one armed button.
 public sealed partial class ConfirmButton : IDisposable
 {
-    [Parameter, EditorRequired]
-    public ArmedConfirmation Confirmation { get; set; } = null!;
+    [CascadingParameter]
+    public ConfirmationContext? Scope { get; set; }
+
+    private ConfirmationContext Confirmation => Scope ?? throw new InvalidOperationException("A ConfirmButton must sit inside a ConfirmScope.");
 
     [Parameter, EditorRequired]
     public Guid Key { get; set; }

@@ -1,23 +1,15 @@
 using Microsoft.EntityFrameworkCore;
-using RotationTracker.Components;
 
 namespace RotationTracker.Features.Projects;
 
-public sealed partial class ListProjectsPage : IDisposable
+public sealed partial class ListProjectsPage
 {
     private List<ProjectRow> projects = [];
-    private ArmedConfirmation confirmation = null!;
     private bool deleting;
 
     protected override Task OnInitializedAsync()
     {
-        confirmation = new ArmedConfirmation(Time);
         return Load();
-    }
-
-    public void Dispose()
-    {
-        confirmation.Dispose();
     }
 
     private async Task Load()

@@ -1,8 +1,8 @@
-namespace RotationTracker.Components;
+namespace RotationTracker.Components.Confirmation;
 
 // ADR 0010: a destructive button arms on the first click and acts on a second click
-// at least ConfirmAfter and at most ArmedFor later. One armed key per instance (per page).
-public sealed class ArmedConfirmation(TimeProvider time) : IDisposable
+// at least ConfirmAfter and at most ArmedFor later. One armed key per instance; ConfirmScope owns one.
+public sealed class ConfirmationContext(TimeProvider time) : IDisposable
 {
     public static readonly TimeSpan ConfirmAfter = TimeSpan.FromMilliseconds(500);
     public static readonly TimeSpan ArmedFor = TimeSpan.FromSeconds(5);
