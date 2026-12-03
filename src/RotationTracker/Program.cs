@@ -16,6 +16,8 @@ builder.Services.AddMudServices();
 
 builder.Services.AddScoped<CreateProjectHandler>();
 builder.Services.AddScoped<CreateServiceHandler>();
+builder.Services.AddScoped<DeleteServiceHandler>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 
