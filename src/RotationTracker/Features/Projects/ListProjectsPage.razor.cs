@@ -9,19 +9,14 @@ public sealed partial class ListProjectsPage : IDisposable
     private ArmedConfirmation confirmation = null!;
     private bool deleting;
 
-    // Prerendered markup can't delete; buttons unlock once the circuit is live.
-    private bool Locked => !RendererInfo.IsInteractive || deleting;
-
     protected override Task OnInitializedAsync()
     {
         confirmation = new ArmedConfirmation(Time);
-        confirmation.Changed += OnConfirmationChanged;
         return Load();
     }
 
     public void Dispose()
     {
-        confirmation.Changed -= OnConfirmationChanged;
         confirmation.Dispose();
     }
 
@@ -32,42 +27,6 @@ public sealed partial class ListProjectsPage : IDisposable
             .ToLookup(s => s.ProjectId, s => new ServiceRow(s.Id, s.Name.Value, s.Description));
         var all = await db.Projects.OrderBy(p => p.Name).Select(p => new { p.Id, p.Name }).ToListAsync();
         projects = [.. all.Select(p => new ProjectRow(p.Id, p.Name.Value, [.. services[p.Id]]))];
-    }
-
-    // Timers fire off the renderer's thread.
-    private void OnConfirmationChanged()
-    {
-        _ = InvokeAsync(StateHasChanged);
-    }
-
-    private bool IsArmed(Guid serviceId)
-    {
-        return confirmation.IsArmed(serviceId);
-    }
-
-    // aria-disabled, not disabled: a disabled button loses keyboard focus, so Enter could not confirm.
-    private string? ConfirmPending(Guid serviceId)
-    {
-        return confirmation.IsPending(serviceId) ? "true" : null;
-    }
-
-    private async Task ClickDelete(Guid serviceId)
-    {
-        if (Locked)
-        {
-            return;
-        }
-
-        if (!confirmation.IsArmed(serviceId))
-        {
-            confirmation.Arm(serviceId);
-            return;
-        }
-
-        if (confirmation.TryConfirm(serviceId))
-        {
-            await Delete(serviceId);
-        }
     }
 
     private async Task Delete(Guid serviceId)

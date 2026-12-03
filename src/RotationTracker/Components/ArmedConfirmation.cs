@@ -14,7 +14,7 @@ public sealed class ArmedConfirmation(TimeProvider time) : IDisposable
     private ITimer? readyTimer;
     private ITimer? expiryTimer;
 
-    // Raised from a timer thread: a component re-renders through InvokeAsync.
+    // Raised on every change of state, from a timer thread too: a component re-renders through InvokeAsync.
     public event Action? Changed;
 
     public bool IsArmed(Guid key)
@@ -45,6 +45,8 @@ public sealed class ArmedConfirmation(TimeProvider time) : IDisposable
             readyTimer = time.CreateTimer(_ => OnTimer(current, expire: false), null, ConfirmAfter, Timeout.InfiniteTimeSpan);
             expiryTimer = time.CreateTimer(_ => OnTimer(current, expire: true), null, ArmedFor, Timeout.InfiniteTimeSpan);
         }
+
+        Changed?.Invoke();
     }
 
     // True when the key is armed and ready: the caller acts, and the confirmation disarms.
@@ -58,8 +60,10 @@ public sealed class ArmedConfirmation(TimeProvider time) : IDisposable
             }
 
             Reset();
-            return true;
         }
+
+        Changed?.Invoke();
+        return true;
     }
 
     public void Dispose()

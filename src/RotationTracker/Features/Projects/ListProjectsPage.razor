@@ -45,7 +45,7 @@ else
                                             <MudText Inline="true" Class="mud-text-secondary service-description">@(" — " + service.Description)</MudText>
                                         }
                                     </span>
-                                    <MudButton Color="Color.Error" Variant="@(IsArmed(service.Id) ? Variant.Filled : Variant.Text)" Disabled="@Locked" aria-disabled="@ConfirmPending(service.Id)" OnClick="@(() => ClickDelete(service.Id))">@(IsArmed(service.Id) ? "Confirm delete" : "Delete")</MudButton>
+                                    <ConfirmButton Confirmation="@confirmation" Key="@service.Id" Label="Delete" ConfirmLabel="Confirm delete" Disabled="@deleting" OnConfirm="@(() => Delete(service.Id))" />
                                 </div>
                             </li>
                         }

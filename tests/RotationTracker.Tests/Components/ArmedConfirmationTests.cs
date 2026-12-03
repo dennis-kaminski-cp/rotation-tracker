@@ -97,7 +97,7 @@ public sealed class ArmedConfirmationTests : IDisposable
     }
 
     [Fact]
-    public void Changed_FiresWhenReadyAndWhenExpired()
+    public void Changed_FiresWhenArmedReadyAndExpired()
     {
         var changes = 0;
         confirmation.Changed += () => changes++;
@@ -105,7 +105,20 @@ public sealed class ArmedConfirmationTests : IDisposable
         confirmation.Arm(First);
         time.Advance(TimeSpan.FromSeconds(5));
 
-        Assert.Equal(2, changes);
+        Assert.Equal(3, changes);
+    }
+
+    [Fact]
+    public void Changed_FiresWhenConfirmed()
+    {
+        confirmation.Arm(First);
+        time.Advance(TimeSpan.FromSeconds(1));
+        var changes = 0;
+        confirmation.Changed += () => changes++;
+
+        confirmation.TryConfirm(First);
+
+        Assert.Equal(1, changes);
     }
 
     [Fact]
@@ -115,6 +128,7 @@ public sealed class ArmedConfirmationTests : IDisposable
         confirmation.Changed += () => changes++;
 
         confirmation.Arm(First);
+        changes = 0;
         confirmation.Dispose();
         time.Advance(TimeSpan.FromSeconds(5));
 
