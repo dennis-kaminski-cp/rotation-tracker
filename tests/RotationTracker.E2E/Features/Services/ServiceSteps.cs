@@ -25,7 +25,7 @@ public sealed class ServiceSteps(IPage page)
     public async Task CreateServiceWithDescription(string name, string description, string project)
     {
         await page.GotoAsync("projects");
-        await ProjectSection(project).GetByRole(AriaRole.Link, new() { Name = "Add service" }).ClickAsync();
+        await ProjectSection(page, project).GetByRole(AriaRole.Link, new() { Name = "Add service" }).ClickAsync();
         await page.GetByLabel("Name").FillAsync(name);
         await page.GetByLabel("Description").FillAsync(description);
         await page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
@@ -40,13 +40,13 @@ public sealed class ServiceSteps(IPage page)
     [Then("project {string} lists the service {string}")]
     public Task ProjectListsService(string project, string name)
     {
-        return Expect(ServiceItem(project, name)).ToBeVisibleAsync();
+        return Expect(ServiceItem(page, project, name)).ToBeVisibleAsync();
     }
 
     [Then("project {string} lists the service {string} with description {string}")]
     public Task ProjectListsServiceWithDescription(string project, string name, string description)
     {
-        return Expect(ServiceItem(project, name).Filter(new() { HasText = description })).ToBeVisibleAsync();
+        return Expect(ServiceItem(page, project, name).Filter(new() { HasText = description })).ToBeVisibleAsync();
     }
 
     [Then("project {string} lists the service {string} after reloading")]
@@ -59,14 +59,14 @@ public sealed class ServiceSteps(IPage page)
     [Then("project {string} does not list the service {string}")]
     public Task ProjectDoesNotListService(string project, string name)
     {
-        return Expect(ServiceItem(project, name)).ToHaveCountAsync(0);
+        return Expect(ServiceItem(page, project, name)).ToHaveCountAsync(0);
     }
 
     [Then("project {string} lists no services")]
     public async Task ProjectListsNoServices(string project)
     {
-        await Expect(ProjectSection(project).GetByText("No services yet.")).ToBeVisibleAsync();
-        await Expect(ProjectSection(project).GetByRole(AriaRole.Listitem)).ToHaveCountAsync(0);
+        await Expect(ProjectSection(page, project).GetByText("No services yet.")).ToBeVisibleAsync();
+        await Expect(ProjectSection(page, project).GetByRole(AriaRole.Listitem)).ToHaveCountAsync(0);
     }
 
     [Given("I am on the projects list")]
@@ -104,10 +104,12 @@ public sealed class ServiceSteps(IPage page)
         return DeleteButton(page, project, name, "Delete").DblClickAsync();
     }
 
+    // The armed button must still be there well before the 5 seconds run out, so an early expiry fails.
     [When("I do not confirm within 5 seconds")]
-    public static void DoNotConfirm()
+    public async Task DoNotConfirm()
     {
-        // Nothing to do: the Then step waits past the 5 seconds.
+        await page.WaitForTimeoutAsync(3_500);
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Confirm delete", Exact = true })).ToBeVisibleAsync(new() { Timeout = 500 });
     }
 
     [Then("the service {string} in project {string} shows {string} again")]
@@ -154,19 +156,9 @@ public sealed class ServiceSteps(IPage page)
         return ServiceItem(tab, project, name).GetByRole(AriaRole.Button, new() { Name = label, Exact = true });
     }
 
-    private ILocator ProjectSection(string project)
-    {
-        return ProjectSection(page, project);
-    }
-
     private static ILocator ProjectSection(IPage tab, string project)
     {
         return tab.GetByRole(AriaRole.Region, new() { Name = project, Exact = true });
-    }
-
-    private ILocator ServiceItem(string project, string name)
-    {
-        return ServiceItem(page, project, name);
     }
 
     private static ILocator ServiceItem(IPage tab, string project, string name)

@@ -37,6 +37,7 @@ else
                         @foreach (var service in project.Services)
                         {
                             <li>
+                                <div class="service-row">
                                 <span class="service">
                                     <MudText Inline="true">@service.Name</MudText>
                                     @if (service.Description is not null)
@@ -45,6 +46,7 @@ else
                                     }
                                 </span>
                                 <MudButton Color="Color.Error" Variant="@(IsArmed(service.Id) ? Variant.Filled : Variant.Text)" Disabled="@DeleteDisabled(service.Id)" OnClick="@(() => ClickDelete(service.Id))">@(IsArmed(service.Id) ? "Confirm delete" : "Delete")</MudButton>
+                                </div>
                             </li>
                         }
                     </ul>

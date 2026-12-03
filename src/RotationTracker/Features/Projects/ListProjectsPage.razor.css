@@ -16,7 +16,7 @@
     white-space: pre-line;
 }
 
-.service-list li {
+.service-row {
     display: flex;
     align-items: center;
     gap: 8px;

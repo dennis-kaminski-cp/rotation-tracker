@@ -48,6 +48,11 @@ public sealed partial class ListProjectsPage : IDisposable
 
     private Task ClickDelete(Guid serviceId)
     {
+        if (Locked)
+        {
+            return Task.CompletedTask;
+        }
+
         return IsArmed(serviceId) ? Confirm(serviceId) : Arm(serviceId);
     }
 
@@ -81,12 +86,19 @@ public sealed partial class ListProjectsPage : IDisposable
 
         deleting = true;
         Disarm();
-        await (await Handler.Handle(serviceId, CancellationToken.None) switch
+        try
         {
-            ServiceDeleted => Load(),
-            ServiceAlreadyGone => Load(),
-        });
-        deleting = false;
+            var result = await Handler.Handle(serviceId, CancellationToken.None);
+            await (result switch
+            {
+                ServiceDeleted => Load(),
+                ServiceAlreadyGone => Load(),
+            });
+        }
+        finally
+        {
+            deleting = false;
+        }
     }
 
     private void Disarm()
