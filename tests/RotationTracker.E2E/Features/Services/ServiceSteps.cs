@@ -112,6 +112,12 @@ public sealed class ServiceSteps(IPage page)
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Confirm delete", Exact = true })).ToBeVisibleAsync(new() { Timeout = 500 });
     }
 
+    [When("I wait {int} seconds")]
+    public Task Wait(int seconds)
+    {
+        return page.WaitForTimeoutAsync(seconds * 1_000);
+    }
+
     [Then("the service {string} in project {string} shows {string} again")]
     public Task ShowsAgain(string name, string project, string label)
     {

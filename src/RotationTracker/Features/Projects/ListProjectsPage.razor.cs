@@ -41,9 +41,10 @@ public sealed partial class ListProjectsPage : IDisposable
         return armed == serviceId;
     }
 
-    private bool DeleteDisabled(Guid serviceId)
+    // aria-disabled, not disabled: a disabled button loses keyboard focus, so Enter could not confirm.
+    private string? ConfirmPending(Guid serviceId)
     {
-        return Locked || (IsArmed(serviceId) && !confirmReady);
+        return IsArmed(serviceId) && !confirmReady ? "true" : null;
     }
 
     private Task ClickDelete(Guid serviceId)

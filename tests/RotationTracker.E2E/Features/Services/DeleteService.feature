@@ -20,6 +20,15 @@ Feature: Delete service
     Then the service "Checkout API" in project "Payments" shows "Confirm delete"
     And project "Payments" lists the service "Checkout API" after reloading
 
+  Scenario: Arming another service disarms the first
+    Given project "Payments" has a service named "Refunds API"
+    When I click delete on the service "Checkout API" in project "Payments"
+    And I wait 3 seconds
+    And I click delete on the service "Refunds API" in project "Payments"
+    And I wait 3 seconds
+    Then the service "Checkout API" in project "Payments" shows "Delete"
+    And the service "Refunds API" in project "Payments" shows "Confirm delete"
+
   Scenario: Only the chosen service is deleted
     Given project "Payments" has a service named "Refunds API"
     And a project named "Billing" exists
