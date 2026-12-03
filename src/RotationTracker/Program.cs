@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using MudBlazor.Services;
 using RotationTracker.Components;
 using RotationTracker.Features.Projects;
@@ -16,6 +17,8 @@ builder.Services.AddMudServices();
 
 builder.Services.AddScoped<CreateProjectHandler>();
 builder.Services.AddScoped<CreateServiceHandler>();
+builder.Services.AddScoped<DeleteServiceHandler>();
+builder.Services.TryAddSingleton(TimeProvider.System);
 
 var app = builder.Build();
 

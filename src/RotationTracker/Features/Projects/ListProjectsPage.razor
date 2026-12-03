@@ -1,7 +1,10 @@
 @page "/projects"
+@rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using RotationTracker.Infrastructure
 @inject IDbContextFactory<AppDbContext> DbFactory
+@inject DeleteServiceHandler Handler
+@inject TimeProvider Time
 
 <PageTitle>Projects</PageTitle>
 
@@ -34,11 +37,14 @@ else
                         @foreach (var service in project.Services)
                         {
                             <li>
-                                <MudText Inline="true">@service.Name</MudText>
-                                @if (service.Description is not null)
-                                {
-                                    <MudText Inline="true" Class="mud-text-secondary service-description">@(" — " + service.Description)</MudText>
-                                }
+                                <span class="service">
+                                    <MudText Inline="true">@service.Name</MudText>
+                                    @if (service.Description is not null)
+                                    {
+                                        <MudText Inline="true" Class="mud-text-secondary service-description">@(" — " + service.Description)</MudText>
+                                    }
+                                </span>
+                                <MudButton Color="Color.Error" Variant="@(IsArmed(service.Id) ? Variant.Filled : Variant.Text)" Disabled="@DeleteDisabled(service.Id)" OnClick="@(() => ClickDelete(service.Id))">@(IsArmed(service.Id) ? "Confirm delete" : "Delete")</MudButton>
                             </li>
                         }
                     </ul>

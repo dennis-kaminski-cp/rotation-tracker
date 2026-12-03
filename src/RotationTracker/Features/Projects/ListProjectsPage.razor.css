@@ -15,3 +15,13 @@
 .service-list ::deep .service-description {
     white-space: pre-line;
 }
+
+.service-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.service {
+    flex: 1;
+}
